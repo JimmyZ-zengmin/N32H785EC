@@ -48,6 +48,9 @@ int main(int argc, char *argv[])
     int no_csv = 0;
     int64_t freq, period, deadline, t0, max_jitter = 0, sum_jitter = 0;
     char path[256];
+    char errpath[256];
+    FILE *errcsv = NULL;
+    int err_rows = 0;
     char ifname[1024] = {0};
     time_t now;
     uint8 in_first[16], in_last[16];
@@ -56,7 +59,9 @@ int main(int argc, char *argv[])
 
     if (argc < 2) {
         printf("usage: %s <ifname|auto> [cycle_us] [seconds] [--out HEX] "
-               "[--drop-at s] [--drop-ms ms] [--no-csv]\n", argv[0]);
+               "[--drop-at s] [--drop-ms ms] [--no-csv]\n"
+               "  --no-csv disables the full per-cycle CSV; an error-only CSV is still written.\n",
+               argv[0]);
         return 1;
     }
 
@@ -164,11 +169,28 @@ int main(int argc, char *argv[])
              sizeof(ctr_start), ctr_start, EC_TIMEOUTRET);
     print_counters("counters start", ctr_start);
 
+    /* 0x030C is 8-bit; a start value of 255 means an earlier run saturated it.
+       A delta from 255 to 255 is meaningless, so refuse to start a "clean"
+       soak instead of producing another uninterpretable result. */
+    if (ctr_start[0x0C] == 255) {
+        printf("ERROR: 0x030C is saturated at 255. Power-cycle the board to clear it, then rerun.\n");
+        return 6;
+    }
+
+    _mkdir("data");
+    _mkdir("data/ecat");
+    now = time(NULL);
+    strftime(errpath, sizeof(errpath), "data/ecat/errors_%Y%m%d_%H%M%S.csv", localtime(&now));
+    errcsv = fopen(errpath, "w");
+    if (errcsv) {
+        fprintf(errcsv, "cycle,elapsed_us,proc_us,jitter_us,wkc,state,alcode,flags\n");
+        printf("error csv      : %s\n", errpath);
+    } else {
+        printf("warning: cannot open %s\n", errpath);
+    }
+
     path[0] = 0;
     if (!no_csv) {
-        _mkdir("data");
-        _mkdir("data/ecat");
-        now = time(NULL);
         strftime(path, sizeof(path), "data/ecat/link_%Y%m%d_%H%M%S.csv", localtime(&now));
         csv = fopen(path, "w");
         if (csv) {
@@ -257,6 +279,24 @@ int main(int argc, char *argv[])
         sum_jitter += jitter;
         if (jitter > cycle_us / 2) late++;
 
+        if (errcsv) {
+            int expected = ctx.grouplist[0].outputsWKC * 2 + ctx.grouplist[0].inputsWKC;
+            int bad_wkc = (wkc < expected);
+            int bad_state = (ctx.slavelist[1].state != EC_STATE_OPERATIONAL);
+            int bad_late = (jitter > cycle_us / 2);
+            if (bad_wkc || bad_state || bad_late) {
+                fprintf(errcsv, "%d,%lld,%lld,%lld,%d,%u,%u,%s%s%s\n",
+                        i,
+                        (long long)((cycle_start - t0) * 1000000 / freq),
+                        (long long)proc_us, (long long)jitter, wkc,
+                        ctx.slavelist[1].state, ctx.slavelist[1].ALstatuscode,
+                        bad_wkc ? "WKC" : "",
+                        bad_state ? "|STATE" : "",
+                        bad_late ? "|LATE" : "");
+                err_rows++;
+            }
+        }
+
         if (csv) {
             for (k = 0; k < inbytes && n < (int)sizeof(hex) - 4; k++)
                 n += snprintf(hex + n, sizeof(hex) - n, "%02X", ctx.slavelist[1].inputs[k]);
@@ -271,6 +311,7 @@ int main(int argc, char *argv[])
     }
 
     if (csv) fclose(csv);
+    if (errcsv) fclose(errcsv);
 
     memset(ctr_end, 0, sizeof(ctr_end));
     ecx_FPRD(&ctx.port, ctx.slavelist[1].configadr, 0x0300,
@@ -297,6 +338,7 @@ int main(int argc, char *argv[])
         printf("fault/recover  : seen=%d recovered=%d\n", fault_seen, recovered);
     if (path[0]) printf("csv            : %s\n", path);
     else         printf("csv            : disabled (--no-csv)\n");
+    printf("error rows     : %d (%s)\n", err_rows, errpath);
     printf("final state    : 0x%02X code=0x%04X\n",
            ctx.slavelist[1].state, ctx.slavelist[1].ALstatuscode);
 
