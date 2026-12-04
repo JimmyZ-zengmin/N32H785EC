@@ -52,6 +52,20 @@ See `hardware/README.md`.
 - Watchdog: master stops -> SAFEOP + ERROR (0x1B), safe output.
 - 1 ms application cycle; measured 1 kHz cyclic data with WKC = 0 errors.
 
+## Measured performance
+
+| Metric | Value | Scope |
+|---|---|---|
+| EtherCAT cycle | 1 kHz, 30k cycles, WKC 0, 0 late | measured, J1 |
+| Host cycle jitter | avg 0.2 us, p99 6 us, max 210 us | measured, Windows/Npcap |
+| Host round-trip | avg 145 us, p99 363 us | measured, **not** wire latency |
+| DC sync accuracy | not tested / not enabled | not claimed |
+| J2 data | link 100 Mbps, chain data pending | partial |
+
+**DC caveat:** the ESC has DC hardware (`Has DC: 1`), but the ESI declares
+`DcOff` and the firmware does not enable SYNC0. There is no DC accuracy number
+yet. Details: [`docs/evidence/PERF_TEST_2026-12-04.md`](docs/evidence/PERF_TEST_2026-12-04.md).
+
 ---
 
 ## Board examples (RS485 / CAN)
