@@ -40,6 +40,17 @@ works with a standard EtherCAT master.**
 
 ---
 
+## Board examples (RS485 / CAN)
+
+The four terminals on the board are covered by two verified examples:
+
+- **RS485** (`examples/rs485/`): P3/P4, dual SP3485EN, measured up to
+  18.73 Mbaud.
+- **CAN** (`examples/can/`): P1/P2, CAN1/CAN2, classic CAN + FD, 1M x 5000
+  frames, negative control.
+
+Each example includes wiring, build/flash steps and measured results.
+
 ## Quick start (3 steps)
 
 ### 1. Connect
@@ -86,6 +97,9 @@ firmware/
 esi/
   N32H785EC_EtherCAT_IO.xml       ESI for masters
   N32H785EC_EtherCAT_IO_SII.bin   matching SII EEPROM image
+examples/
+  rs485/            verified dual RS485 example + wiring + results
+  can/              verified CAN1/CAN2 example + wiring + results
 tools/
   selftest/         prebuilt Windows link tester + source
   soem_patch/       SOEM patches (single-slave loopback, WKC filter)

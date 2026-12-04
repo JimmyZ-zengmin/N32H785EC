@@ -5,6 +5,10 @@ firmware/soes_port/*.map
 firmware/esc_io_port/build/
 firmware/esc_io_port/*.elf
 firmware/esc_io_port/*.map
+examples/**/build/
+examples/**/*.elf
+examples/**/*.hex
+examples/**/*.map
 tools/**/*.obj
 tools/**/*.pdb
 tools/**/*.ilk
