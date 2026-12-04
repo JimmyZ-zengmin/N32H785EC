@@ -28,9 +28,13 @@ Hardware files currently included:
 
 - `hardware/easyeda/N32H785EC_Board_2026-12-04.epro2` — EasyEDA Pro 4.1.60
   source project, hand-tuned revision 2026-12-04.
+- `hardware/gerber/Gerber_N32H785EC_6L_2026-12-04.zip` — 6-layer Gerber
+  and drill files.
+- `hardware/schematic/N32H785EC_SCH_2026-12-04.pdf` — schematic PDF.
+- `hardware/bom/N32H785EC_BOM_2026-12-04.xlsx` — BOM.
 
-Still to add: Gerber exported **from this revision**, schematic PDF, BOM and
-assembly drawing. See `hardware/README.md`.
+Still to add: top/bottom assembly drawings and a STEP model.
+See `hardware/README.md`.
 
 ---
 
