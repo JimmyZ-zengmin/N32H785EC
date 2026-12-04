@@ -303,3 +303,42 @@ recommended for FOC.
 - H1/H2 provide the special resources, but `PJ1–PJ4` cannot be both ATIM4 and
   SPI7; pick one.
 - The 100 Ω + 1 nF nets are for analog feedback, not gate-drive PWM.
+
+---
+
+## 11. Recommended selection
+
+### Primary: 20-pin smart-axis interface + local MCU FOC
+
+```
+Main N32 (EtherCAT) --20-pin SPI/CAN--> local MCU (FOC)
+                                              |
+                                         4 half-bridges
+                                              |
+                                     2-phase stepper + MT6835
+```
+
+- local MCU: STM32G474 for 20 us; STM32H723/H725 for 10 us
+- encoder: MT6835 SPI 21-bit (ABZ max 14-bit)
+- 20-pin carries: 5 V/3.3 V, GND, SPI, CAN/Step-Dir fallback, EN, nFAULT,
+  SYNC, ID; power 24 V through a separate 2-pin connector
+- main N32 only runs EtherCAT + motion, not 3 x 50 kHz FOC
+
+This is the only configuration that scales to 3 axes and meets
+3000 rpm + 0.01 deg without putting 8 PWM + analog + encoder on a 2.54 mm
+header.
+
+### Secondary: 2x20 (40-pin) non-smart, one axis only
+
+Use only for a single-axis bench prototype where the main N32 runs FOC:
+
+- 8 gate signals, 2 current, 6 encoder, nFAULT/EN, 5 V/3.3 V, 6 GND
+- 24 V still separate
+- no scaling to 3 axes at 20 us; the main N32 cannot run 3 x 50 kHz FOC plus
+  EtherCAT comfortably
+
+### Do not use
+
+- One 20-pin for a non-smart 2-phase FOC power stage with 8 gate inputs.
+- One 20-pin for 3-phase BLDC with 3 currents + differential encoder.
+- 2.54 mm header for motor phase current.
