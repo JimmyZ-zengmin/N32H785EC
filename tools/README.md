@@ -13,6 +13,10 @@ ecat_master_app.exe auto 1000 5 --out 1
 - `5`: 5 seconds
 - `--out 1`: write 1 to the first output byte (LED)
 - CSV: `data/ecat/link_*.csv`
+- `--no-csv`: long-run mode, summary only (2 h would be millions of rows)
+
+`ecat_counters.py` reads ESC `0x0300/0x0301/0x030C/0x030D` over SWD, for
+before/after soak comparison.
 
 `slaveinfo_full.exe` — standard SOEM slaveinfo with the same patches, useful
 for SII/SM/FMMU inspection.
