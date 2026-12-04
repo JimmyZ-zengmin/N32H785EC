@@ -214,7 +214,87 @@ Pass criteria:
 
 ---
 
-## 9. Bottom line
+## 9. Can one 20-pin header do a non-smart (main-MCU FOC) axis?
+
+This is the key question. It depends on **how many gate-drive inputs** the
+power stage needs.
+
+### Case 1: single-PWM half-bridge gate drivers (internal dead time)
+
+Four half-bridges, each gate driver takes **one PWM** and generates the
+high/low pair with internal dead time:
+
+| Function | Pins |
+|---|---|
+| 4 x PWM (A/B phases, 4 half-bridges) | 4 |
+| 2 x phase current | 2 |
+| 6 x encoder A/B/Z differential | 6 |
+| 1 x nFAULT (wire-OR) | 1 |
+| 1 x EN | 1 |
+| 5 V | 1 |
+| 3.3 V | 1 |
+| GND | 4 |
+| **Total** | **20** |
+
+**Verdict: exactly enough, zero margin.** No brake, no temperature, no 24 V,
+no isolation, no spare. This only works if:
+
+- gate drivers really have single-PWM input + internal dead time;
+- nFAULT is wire-OR;
+- 24 V motor power is a separate connector;
+- encoder is differential and cable is short;
+- current sense outputs are 0–3.3 V.
+
+### Case 2: gate drivers with separate high/low inputs
+
+Four half-bridges need 8 gate inputs:
+
+```
+8 gate + 2 current + 6 encoder + 2 fault/EN + 2 supply + 4 GND = 24
+```
+
+**Verdict: does not fit 20 pins.** You need 24–26 pins or a smart driver.
+
+### Case 3: single-ended encoder
+
+```
+8 gate + 2 current + 3 encoder (A/B/Z) + 2 fault/EN + 2 supply + 3 GND = 20
+```
+
+Fits, but single-ended encoder over a 20-pin cable is noise-prone. Not
+recommended for FOC.
+
+### Case 4: 3-phase BLDC, non-smart
+
+```
+6 PWM (single-PWM gate drivers) + 3 current + 6 encoder
++ 2 fault/EN + 2 supply + 3 GND = 22
+```
+
+**Verdict: does not fit 20 pins** with differential encoder and 3 currents.
+
+### Additional pins if you need them
+
+| Feature | Extra pins |
+|---|---|
+| 24 V on header | +2 (plus +2 GND) |
+| Brake output | +1 |
+| Temperature | +1 analog |
+| Second fault per driver | +1 |
+| Isolation | not a pin count issue, but adds power/ground domains |
+
+### Practical verdict
+
+- **2-phase stepper, non-smart, 4 single-PWM gate drivers, differential
+  encoder:** 20 pins is **theoretical minimum, no margin**.
+- **Same but 8 gate inputs:** not enough.
+- **3-phase BLDC:** not enough.
+- **For a product you intend to ship:** use **2x20 (40-pin)** or put a local
+  MCU on the driver board and make the 20-pin a smart-axis interface.
+
+---
+
+## 10. Bottom line
 
 - **One 20-pin header is enough for a smart driver interface** (SPI/CAN,
   encoder, enable/fault, power).
