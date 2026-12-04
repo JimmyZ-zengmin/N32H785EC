@@ -1,0 +1,22 @@
+N32H785EC EtherCAT IO Board
+
+Firmware
+  Links SOES (GPLv2 with linking exception).
+  See LICENSE and third_party/soes/LICENSE.
+  Closed-source use requires a commercial SOES license from rt-labs.
+
+Self-test tool
+  Built from SOEM (GPLv3 + commercial dual license).
+  Source and patches are in tools/.
+  If you redistribute the binary, comply with GPLv3 or buy a commercial
+  SOEM license.
+
+Hardware
+  License to be chosen by the author before publishing design files.
+  Suggested: CERN-OHL-S-2.0 or CERN-OHL-W-2.0.
+
+Documents
+  Unless otherwise stated, CC BY-SA 4.0.
+
+EtherCAT is a registered trademark and patented technology, licensed by
+Beckhoff Automation GmbH & Co. KG.
