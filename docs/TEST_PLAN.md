@@ -12,7 +12,7 @@ are marked **BLOCKED**, not skipped silently.
 
 | # | Test | Status | Evidence |
 |---|---|---|---|
-| 1 | EtherCAT 2 h soak + ESC error counters | **running** | `docs/evidence/SOAK_*.md` |
+| 1 | EtherCAT 2 h soak + ESC error counters | **aborted at 20 min** (user request), needs clean rerun | `docs/evidence/SOAK_2H_2026-12-04.md` |
 | 2 | Power / clock / reset | planned, needs DMM + scope | `docs/evidence/POWER_*.md` |
 | 3 | Production flash + blank SII recovery | ready | `docs/evidence/PROGRAMMING_*.md` |
 | 4 | DC SYNC0 feasibility | ready, firmware not DC-capable | `docs/evidence/DC_*.md` |
@@ -35,13 +35,14 @@ are marked **BLOCKED**, not skipped silently.
 
 **Procedure:**
 
-1. Read ESC counters before the run:
-   `0x0300`, `0x0301`, `0x030C`, `0x030D`.
+1. Power-cycle the board to clear the saturated link counter.
 2. Start:
    ```bat
    tools\selftest\ecat_master_app.exe auto 1000 7200 --out 1 --no-csv
    ```
-3. After 2 h, read the same counters and compare.
+   The tool now reads `0x0300/0x0301/0x030C/0x030D` over EtherCAT at start
+   and at end **while the master is still running**, and prints the delta.
+3. Do not stop the master before it prints the end counters.
 4. Save the console output to `docs/evidence/SOAK_2H_2026-12-04.txt`.
 
 **Pass:**

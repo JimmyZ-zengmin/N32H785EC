@@ -31,6 +31,12 @@ static int64_t qpc_now(void)
     return t.QuadPart;
 }
 
+static void print_counters(const char *tag, const uint8 *c)
+{
+    printf("%s: 0300=%u 0301=%u 030C=%u 030D=%u\n",
+           tag, c[0x00], c[0x01], c[0x0C], c[0x0D]);
+}
+
 int main(int argc, char *argv[])
 {
     int i, wkc, cycle_us = 1000, seconds = 10;
@@ -45,6 +51,7 @@ int main(int argc, char *argv[])
     char ifname[1024] = {0};
     time_t now;
     uint8 in_first[16], in_last[16];
+    uint8 ctr_start[16], ctr_end[16];
     int inbytes;
 
     if (argc < 2) {
@@ -151,6 +158,11 @@ int main(int argc, char *argv[])
         return 5;
     }
     printf("OP reached\n");
+
+    memset(ctr_start, 0, sizeof(ctr_start));
+    ecx_FPRD(&ctx.port, ctx.slavelist[1].configadr, 0x0300,
+             sizeof(ctr_start), ctr_start, EC_TIMEOUTRET);
+    print_counters("counters start", ctr_start);
 
     path[0] = 0;
     if (!no_csv) {
@@ -259,6 +271,16 @@ int main(int argc, char *argv[])
     }
 
     if (csv) fclose(csv);
+
+    memset(ctr_end, 0, sizeof(ctr_end));
+    ecx_FPRD(&ctx.port, ctx.slavelist[1].configadr, 0x0300,
+             sizeof(ctr_end), ctr_end, EC_TIMEOUTRET);
+    print_counters("counters end  ", ctr_end);
+    printf("counter delta : 0300=%u 0301=%u 030C=%u 030D=%u\n",
+           (uint8)(ctr_end[0x00] - ctr_start[0x00]),
+           (uint8)(ctr_end[0x01] - ctr_start[0x01]),
+           (uint8)(ctr_end[0x0C] - ctr_start[0x0C]),
+           (uint8)(ctr_end[0x0D] - ctr_start[0x0D]));
 
     printf("\n=== link summary ===\n");
     printf("cycles         : %lld\n", cycles);

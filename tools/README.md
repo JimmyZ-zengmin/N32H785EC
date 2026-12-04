@@ -15,8 +15,11 @@ ecat_master_app.exe auto 1000 5 --out 1
 - CSV: `data/ecat/link_*.csv`
 - `--no-csv`: long-run mode, summary only (2 h would be millions of rows)
 
-`ecat_counters.py` reads ESC `0x0300/0x0301/0x030C/0x030D` over SWD, for
-before/after soak comparison.
+`ecat_master_app.exe` also reads ESC `0x0300/0x0301/0x030C/0x030D` at start
+and end **while the master is still running**, and prints the delta.
+
+`ecat_counters.py` is the SWD fallback; it reads the same counters when no
+master is available.
 
 `slaveinfo_full.exe` — standard SOEM slaveinfo with the same patches, useful
 for SII/SM/FMMU inspection.
