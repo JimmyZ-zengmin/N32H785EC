@@ -4,23 +4,25 @@
 
 | File | Content |
 |---|---|
-| `gerber/Gerber_PCB3_2026-11-05.zip` | JLC / EasyEDA Gerber export, 4-layer, 2026-11-05 |
+| `easyeda/N32H785EC_Board_2026-12-04.epro2` | EasyEDA Pro 4.1.60 source project, hand-tuned revision 2026-12-04 |
 
-The Gerber zip is the fabrication output. It contains copper, mask, silkscreen,
-board outline, drill files and JLC's flying-probe data.
+Project metadata: title `开发板001`, editor `4.1.60`, note `手工精修版本`.
+The `.epro2` is a zip container with `project2.json`, the `.epru` design and
+the embedded images. Open it with EasyEDA Pro 4.1.60 or newer.
+
+The **old 2026-11-05 Gerber was removed** — it does not match this revision.
 
 ## Still to add
 
 | File | Why |
 |---|---|
-| EasyEDA Pro source project (`.epro`) | editable schematic + PCB |
+| `gerber/` | export Gerber **from the 2026-12-04 project** |
 | `schematic/N32H785EC_EtherCAT_IO.pdf` | review without EasyEDA |
 | `bom/N32H785EC_EtherCAT_IO_BOM.csv` | assembly / sourcing |
 | `assembly/` | top/bottom assembly drawings |
 | `3d/` | STEP model |
 
-Put the source project in `hardware/easyeda/` and the PDF in
-`hardware/schematic/`.
+Put the schematic PDF in `hardware/schematic/`, BOM in `hardware/bom/`.
 
 ## Board facts for reviewers
 

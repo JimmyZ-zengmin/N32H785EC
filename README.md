@@ -26,11 +26,11 @@ works with a standard EtherCAT master.**
 
 Hardware files currently included:
 
-- `hardware/gerber/Gerber_PCB3_2026-11-05.zip` — JLC/EasyEDA Gerber export
-  (4-layer, 2026-11-05).
+- `hardware/easyeda/N32H785EC_Board_2026-12-04.epro2` — EasyEDA Pro 4.1.60
+  source project, hand-tuned revision 2026-12-04.
 
-Still to add: EasyEDA source project, schematic PDF, BOM and assembly drawing.
-See `hardware/README.md`.
+Still to add: Gerber exported **from this revision**, schematic PDF, BOM and
+assembly drawing. See `hardware/README.md`.
 
 ---
 
