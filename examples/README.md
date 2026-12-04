@@ -24,6 +24,7 @@ directory, so they build standalone.
 ## A note on "experience package"
 
 The code is the exact firmware used for the measurements in
-`firmware/EVIDENCE_RS485.md` and `firmware/EVIDENCE_CAN.md`. The extra
+[`docs/evidence/EVIDENCE_RS485.md`](../docs/evidence/EVIDENCE_RS485.md) and
+[`docs/evidence/EVIDENCE_CAN.md`](../docs/evidence/EVIDENCE_CAN.md). The extra
 commands (NN/ordcls in RS485, FD modes in CAN) are part of that test image;
 you can strip them, but then you are no longer running the measured binary.
