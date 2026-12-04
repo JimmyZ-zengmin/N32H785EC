@@ -1,0 +1,19 @@
+auto iface: \Device\NPF_{C5E31A7B-8B9F-457B-87E1-C8A5B818F1DC}
+            (Realtek PCIe GbE Family Controller)
+slaves=1  out=1B  in=6B  cycle=1000us  duration=7200s
+slave1 name='N32H785EC EtherCAT' man=0x00000000 id=0x4E333248
+OP reached
+counters start: 0300=0 0301=0 030C=255 030D=0
+counters end  : 0300=0 0301=0 030C=255 030D=0
+counter delta : 0300=0 0301=0 030C=0 030D=0
+
+=== link summary ===
+cycles         : 7200000
+WKC errors     : 70
+state != OP    : 0
+late (>500us)   : 2456
+jitter avg/max : 37 / 524882 us
+inputs first   : 00 0E 00 00 00 
+inputs last    : 00 F8 90 33 00 
+csv            : disabled (--no-csv)
+final state    : 0x08 code=0x0000

@@ -1,0 +1,42 @@
+# SOAK 2h run — reproducible environment
+# captured 2026-12-05 01:08 (+08:00)
+
+run_start      : 2026-12-04 23:07:17
+run_end        : 2026-12-05 01:07:17
+duration_s     : 7200
+command        : tools\selftest\ecat_master_app.exe auto 1000 7200 --out 1 --no-csv
+working_dir    : C:\Users\min\Desktop\PCB\国民技术N32H785EC开发板\N32H785EC-EtherCAT-Board
+
+exe            : tools\selftest\ecat_master_app.exe
+exe_md5        : 7FE4438B27AAC16F47E50FF7F540356B
+exe_size       : 251904
+exe_mtime      : 2026-12-04 20:33:19
+
+eth_iface      : \Device\NPF_{C5E31A7B-8B9F-457B-87E1-C8A5B818F1DC}
+nic            : Realtek PCIe GbE Family Controller
+nic_link       : 100 Mbps
+nic_mac        : D4-93-90-2B-8C-5A
+
+host_os        : Microsoft Windows 11 家庭版 中文版 (10.0.26100)
+pyocd          : 0.44.1
+dfp_pack       : C:\Users\min\Downloads\Nationstech.N32H7xx_DFP.1.2.0.pack (via N32_PACK)
+
+slave          : N32H785EC EtherCAT, man=0x00000000 id=0x4E333248
+slaves         : 1
+pdo            : out 1 B / in 6 B
+cycle          : 1000 us
+
+precheck (23:05, SWD attach, board running):
+  DLSTS=0x5A37  link0=1 link1=1
+  0x0300 RX err port0    = 0
+  0x0301 RX err port1    = 0
+  0x0302 RX err port2    = 0
+  0x0303 RX err port3    = 0
+  0x030C lost link port0 = 255   <-- already saturated from the 20:09 aborted run
+  0x030D lost link port1 = 0
+  0x030E lost link port2 = 0
+  0x030F lost link port3 = 0
+
+note: board was NOT power-cycled before this run (per task instruction), so the
+      8-bit 0x030C counter started at its 255 ceiling and the reported delta of
+      0 carries no information.
