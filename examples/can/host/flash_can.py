@@ -14,9 +14,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pyocd.core.helpers import ConnectHelper
 from pyocd.flash.file_programmer import FileProgrammer
 
-PACK = ("C:/Users/min/Desktop/PCB/国民技术N32H785EC资料/179067752221618/"
-        "Microcontrollers/N32H78xxx_V1.2.0/6-Software_Development_Kit/"
-        "Nationstech.N32H7xx_DFP.1.2.0.pack")
+PACK = os.environ.get("N32_PACK") or os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    "third_party", "packs", "Nationstech.N32H7xx_DFP.1.2.0.pack")
 
 ST = 0x24010000
 NROW = 32

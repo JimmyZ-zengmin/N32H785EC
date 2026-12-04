@@ -81,8 +81,8 @@ echo [7/9] link
   -Wl,-Map=soes_port.map -o soes_port.elf
 if errorlevel 1 goto fail
 
-"%GCCBIN%\arm-none-eabi-objcopy.exe" -O binary soes_port.elf soes_port.bin
-echo BUILD OK: soes_port.elf / soes_port.bin
+"%GCCBIN%\arm-none-eabi-objcopy.exe" -O ihex soes_port.elf soes_port.hex
+echo BUILD OK: soes_port.elf / soes_port.hex
 exit /b 0
 
 :fail

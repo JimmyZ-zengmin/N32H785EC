@@ -92,7 +92,7 @@ Detailed steps: [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
 ```
 firmware/
   soes_port/        SOES slave application + board layer + build script
-  prebuilt/         prebuilt firmware binary (factory image)
+  prebuilt/         prebuilt firmware (ELF/HEX, factory image)
   esc_io_port/      official ESC_IO board layer port (reference)
 esi/
   N32H785EC_EtherCAT_IO.xml       ESI for masters
@@ -102,8 +102,9 @@ examples/
   can/              verified CAN1/CAN2 example + wiring + results
 tools/
   selftest/         prebuilt Windows link tester + source
+  flash/            portable pyocd ELF flashing
   soem_patch/       SOEM patches (single-slave loopback, WKC filter)
-docs/               quick start, compatibility, troubleshooting
+docs/               quick start, toolchain, compatibility, troubleshooting
 hardware/           schematic / PCB / BOM (to be added)
 third_party/        vendored SOES (GPLv2) + SOEM (GPLv3, for selftest);
                     Nations SDK not included
@@ -128,6 +129,24 @@ Users who only want to test the board install **Npcap**, then run
 `selftest.bat`. Users who want to modify the master code build it with
 `tools\build_selftest.cmd`.
 
+## Board toolchain
+
+Building the firmware/examples needs:
+
+- `arm-none-eabi-gcc` (tested 7.3.1)
+- Nations N32H7xx Library 1.2.0 (examples)
+- Nations N32H7x5_EtherCAT 1.5.0 (SOES firmware)
+- pyocd + Nations DFP 1.2.0 (flashing)
+
+The SDKs/pack are not redistributed. See
+[`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md) for versions, download sources,
+directory layout and environment variables. Quick check:
+
+```bat
+call tools\env.cmd
+py -3 tools\check_toolchain.py
+```
+
 ## Build firmware
 
 Requirements:
@@ -142,7 +161,7 @@ cd firmware/soes_port
 build_soes.cmd
 ```
 
-Output: `soes_port.elf` / `soes_port.bin`.
+Output: `soes_port.elf` / `soes_port.hex`.
 
 Flash with your SWD tool (the factory image is in `firmware/prebuilt/`).
 

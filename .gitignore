@@ -33,3 +33,8 @@ desktop.ini
 *.obj
 *.pdb
 *.ilk
+
+# local toolchain (SDK / DFP pack / env)
+tools/env.cmd
+third_party/Nations.*
+third_party/packs/*.pack

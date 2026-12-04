@@ -5,13 +5,13 @@ rem  ASCII only.
 rem
 rem  Requires Nations N32H7xx_Library 1.2.0:
 rem    default ..\..\..\third_party\Nations.N32H7xx_Library.1.2.0
-rem    or set N32_SDK
+rem    or set N32_LIB
 rem ============================================================
 setlocal
 
 if not defined GCCBIN set GCCBIN=C:\ST\STM32CubeIDE_1.5.1\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.7-2018-q2-update.win32_1.5.0.202011040924\tools\bin
-if not defined N32_SDK set N32_SDK=..\..\..\third_party\Nations.N32H7xx_Library.1.2.0
-set SDK=%N32_SDK%
+if not defined N32_LIB set N32_LIB=..\..\..\third_party\Nations.N32H7xx_Library.1.2.0
+set SDK=%N32_LIB%
 set DEV=%SDK%\firmware\CMSIS\device
 set CORE=%SDK%\firmware\CMSIS\core
 set DRV=%SDK%\firmware\n32h7xx_std_periph_driver
@@ -19,7 +19,7 @@ set DRV=%SDK%\firmware\n32h7xx_std_periph_driver
 if not exist "%DRV%\src\n32h7xx_fdcan.c" (
   echo [ERROR] N32 SDK not found at "%SDK%".
   echo         Extract Nations.N32H7xx_Library.1.2.0 to third_party\
-  echo         or set N32_SDK.
+  echo         or set N32_LIB.
   exit /b 1
 )
 

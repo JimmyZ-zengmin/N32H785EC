@@ -58,8 +58,8 @@ echo [7/7] link
   -Wl,-Map=esc_io_port.map -o esc_io_port.elf
 if errorlevel 1 goto fail
 
-"%GCCBIN%\arm-none-eabi-objcopy.exe" -O binary esc_io_port.elf esc_io_port.bin
-echo BUILD OK: esc_io_port.elf / esc_io_port.bin
+"%GCCBIN%\arm-none-eabi-objcopy.exe" -O ihex esc_io_port.elf esc_io_port.hex
+echo BUILD OK: esc_io_port.elf / esc_io_port.hex
 exit /b 0
 
 :fail

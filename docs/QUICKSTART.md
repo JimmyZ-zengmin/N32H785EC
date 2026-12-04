@@ -1,7 +1,7 @@
 # Quick start: connect to a master
 
 Board: N32H785EC EtherCAT IO
-Firmware: factory image in `firmware/prebuilt/soes_port.bin`
+Firmware: factory image in `firmware/prebuilt/soes_port.elf` (or `.hex`)
 ESI: `esi/N32H785EC_EtherCAT_IO.xml`
 SII: `esi/N32H785EC_EtherCAT_IO_SII.bin` (already programmed on the board)
 

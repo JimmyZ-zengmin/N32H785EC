@@ -3,7 +3,7 @@
 | Directory | Content |
 |---|---|
 | `soes_port/` | SOES slave application, board layer, GCC build |
-| `prebuilt/soes_port.bin` | factory image (flash at `0x08000000`) |
+| `prebuilt/soes_port.elf` / `.hex` | factory image |
 | `esc_io_port/` | official ESC_IO board layer port (reference, no SSC stack) |
 
 ## Build
@@ -22,7 +22,7 @@ build_soes.cmd
 If the SDK is not at `../../third_party/Nations.N32H7x5_EtherCAT.1.5.0`,
 set `N32_SDK` to its path.
 
-Output: `soes_port.elf` / `soes_port.bin`.
+Output: `soes_port.elf` / `soes_port.hex`.
 
 ## Application profile
 

@@ -19,6 +19,12 @@ for SII/SM/FMMU inspection.
 
 Requires **Npcap** (https://npcap.com).
 
+## flash/
+
+Portable pyocd flashing. `flash_elf.py` resolves the DFP pack from `--pack`,
+`%N32_PACK%`, or `third_party/packs/`. Example-specific scripts are in
+`examples/*/host/`.
+
 ## SOEM toolchain
 
 `third_party/soem/SOEM/` contains the full SOEM source used by the test

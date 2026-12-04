@@ -26,11 +26,11 @@ build_soes.cmd
 
 If the SDK is elsewhere, set `N32_SDK` to its path.
 
-Output: `soes_port.elf` / `soes_port.bin`.
+Output: `soes_port.elf` / `soes_port.hex`.
 
 ## Flash
 
-Use your SWD tool. Factory image: `../prebuilt/soes_port.bin`.
+Use your SWD tool. Factory image: `../prebuilt/soes_port.elf` or `.hex`.
 
 ## SII
 

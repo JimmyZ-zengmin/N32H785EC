@@ -43,7 +43,7 @@ cd firmware/esc_io_port
 cmd //c build_port.cmd
 ```
 
-输出 `esc_io_port.elf` / `.bin`。
+输出 `esc_io_port.elf` / `.hex`。
 
 ## 阶段 2 的硬阻塞：SSC 协议栈源码
 
