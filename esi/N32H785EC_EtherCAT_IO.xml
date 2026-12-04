@@ -7,15 +7,15 @@
   <Descriptions>
     <Groups>
       <Group>
-        <Type>N32H785EC_IO</Type>
-        <Name LcId="1033">N32H785EC EtherCAT IO</Name>
+        <Type>ATENSLAVE</Type>
+        <Name LcId="1033">ATO</Name>
       </Group>
     </Groups>
     <Devices>
       <Device Physics="YY">
         <Type ProductCode="#x4E333248" RevisionNo="#x00000001">N32H785EC EtherCAT IO</Type>
         <Name LcId="1033">N32H785EC EtherCAT IO Board</Name>
-        <GroupType>N32H785EC_IO</GroupType>
+        <GroupType>ATENSLAVE</GroupType>
         <Fmmu>Outputs</Fmmu>
         <Fmmu>Inputs</Fmmu>
         <Sm ControlByte="#x26" DefaultSize="128" Enable="1" StartAddress="#x1000">MBoxOut</Sm>
