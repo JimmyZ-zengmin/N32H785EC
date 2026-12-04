@@ -16,6 +16,7 @@ works with a standard EtherCAT master.**
 | MCU | N32H785XKB7EC, BGA-265, Cortex-M7 |
 | ESC | on-chip, `0x400B0000`, 2 x MII |
 | PHY | YT8512H x2, U5 = P0/J1 (addr 2), U6 = P1/J2 (addr 3) |
+| Port status | J1 data verified at 1 kHz; J2 link verified at 100 Mbps, chain data pending |
 | EEPROM | AT24C32, SII image |
 | IO | LED2 (PB2) output, encoder counter input |
 | Board size | 100 x 100 mm |
