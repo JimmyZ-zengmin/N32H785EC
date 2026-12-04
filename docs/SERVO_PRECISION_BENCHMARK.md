@@ -91,6 +91,15 @@ So:
 - If you want 17–21 bit and high speed, the encoder interface decides the
   architecture, not the bit count.
 
+MT6835 detail: its ABZ output is programmable only up to **16,384 pulses/rev
+(14-bit)**, with AB frequency in the low-MHz range. Its 21-bit angle is
+available over SPI, not over ABZ. Therefore:
+
+- **TMC4671 + MT6835 ABZ** = 14-bit only -> 0.0219 deg/count, fails a
+  0.01 deg repeatability target.
+- **MT6835 SPI 21-bit + local MCU** = 0.00017 deg/count, meets the target;
+  the MCU must run FOC.
+
 ---
 
 ## 4. Two technical routes
@@ -141,9 +150,21 @@ If the product needs 21-bit at 3000 rpm, plan **Route B** from the start:
 local MCU + SPI absolute encoder. Do not put a 21-bit ABI encoder on
 TMC4671 and expect it to work at speed.
 
-## 6. What not to claim
+## 6. Decision: 3000 rpm + 0.01 deg
+
+| Route | 3000 rpm | 0.01 deg | Cost | Verdict |
+|---|---|---|---|---|
+| TMC4671 + 14-bit ABI | yes | no (0.0219 deg/count) | low | fails resolution |
+| TMC4671 + 17-bit ABI | no (6.55 MHz > 5 MHz) | yes | low | fails bandwidth |
+| Local MCU + 21-bit SPI | yes | yes (0.00017 deg/count) | medium | **choose** |
+
+For 3000 rpm + 0.01 deg, Route B is the only one that meets both. TMC4671 is
+viable only if you relax to ~0.02 deg or cap speed around 2000 rpm.
+
+## 7. What not to claim
 
 - Do not claim ±1 arcsec from a 42 mm stepper with a 17-bit encoder.
 - Do not claim 26-bit resolution means 26-bit accuracy.
 - Do not claim 10 us FOC before measuring current loop, dead time and
   MOSFET thermal on the real power stage.
+- Do not use MT6835 ABZ and call it 21-bit; ABZ is 14-bit max.

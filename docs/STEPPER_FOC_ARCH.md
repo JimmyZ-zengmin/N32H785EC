@@ -148,18 +148,24 @@ gate driver / timer break.
 
 ## 7. Recommended first board
 
+If the target is **3000 rpm + 0.01 deg repeatability**:
+
 | Item | Choice |
 |---|---|
 | Motor | NEMA17 1.8°, 1.5 A/phase, 0.4–0.6 N·m |
-| Bus | 24 V, 3.2 A total |
+| Bus | 24 V (48 V for high-speed torque later) |
 | Topology | 4 half-bridges, 8 MOSFETs |
-| FOC | TMC4671 (FOC2, 25–100 kHz) |
-| Encoder | AS5047P / MT6835 ABI, 14–21 bit |
-| Current | 2 inline shunts + INA240, or TMC4671 delta-sigma frontend |
+| FOC | **local MCU** (200 MHz+, CORDIC, 2 synchronous ADCs) |
+| Encoder | **MT6835 SPI 21-bit** (ABZ max 14-bit) |
+| Current | 2 inline shunts + INA240 |
 | Interface | SPI/CAN to main N32; enable/fault; 24 V/GND |
-| Control | 20 us current loop first; 10 us after thermal/EMI test |
+| Control | 20 us first; 10 us only after ADC/PWM/thermal validation |
 
-This keeps the first board achievable and still gives you a path to 10 us.
+TMC4671 is not enough for this target: its ABI input is 5 MHz, and MT6835 ABZ
+is 14-bit max. 14-bit gives 0.0219 deg/count, coarser than 0.01 deg.
+
+If the target is relaxed to ~0.02 deg or <=2000 rpm, then TMC4671 + 14/17-bit
+ABI is the cheaper, lower-risk first board.
 
 ---
 
