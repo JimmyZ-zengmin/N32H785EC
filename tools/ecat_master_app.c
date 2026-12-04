@@ -33,11 +33,13 @@ static int64_t qpc_now(void)
 
 int main(int argc, char *argv[])
 {
-    int i, wkc, cycles, cycle_us = 1000, seconds = 10;
+    int i, wkc, cycle_us = 1000, seconds = 10;
+    long long cycles;
     int drop_at_s = -1, drop_ms = 0;
     int wkc_err = 0, late = 0, state_err = 0;
     int fault_seen = 0, recovered = 0;
     int out_byte = 0;
+    int no_csv = 0;
     int64_t freq, period, deadline, t0, max_jitter = 0, sum_jitter = 0;
     char path[256];
     char ifname[1024] = {0};
@@ -47,7 +49,7 @@ int main(int argc, char *argv[])
 
     if (argc < 2) {
         printf("usage: %s <ifname|auto> [cycle_us] [seconds] [--out HEX] "
-               "[--drop-at s] [--drop-ms ms]\n", argv[0]);
+               "[--drop-at s] [--drop-ms ms] [--no-csv]\n", argv[0]);
         return 1;
     }
 
@@ -84,8 +86,9 @@ int main(int argc, char *argv[])
         if (!strcmp(argv[i], "--out") && i + 1 < argc) out_byte = (int)strtol(argv[++i], NULL, 0);
         else if (!strcmp(argv[i], "--drop-at") && i + 1 < argc) drop_at_s = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--drop-ms") && i + 1 < argc) drop_ms = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--no-csv")) no_csv = 1;
     }
-    cycles = seconds * 1000000 / cycle_us;
+    cycles = (long long)seconds * 1000000 / cycle_us;
 
     /* Windows 不是 RTOS：把定时器精度提到 1ms，进程/线程提到最高，
        尽量压低周期抖动；剩余抖动要在报告里如实统计。 */
@@ -149,15 +152,18 @@ int main(int argc, char *argv[])
     }
     printf("OP reached\n");
 
-    _mkdir("data");
-    _mkdir("data/ecat");
-    now = time(NULL);
-    strftime(path, sizeof(path), "data/ecat/link_%Y%m%d_%H%M%S.csv", localtime(&now));
-    csv = fopen(path, "w");
-    if (csv) {
-        fprintf(csv, "cycle,proc_us,jitter_us,wkc,state,alcode,sent,in_hex\n");
-    } else {
-        printf("warning: cannot open %s\n", path);
+    path[0] = 0;
+    if (!no_csv) {
+        _mkdir("data");
+        _mkdir("data/ecat");
+        now = time(NULL);
+        strftime(path, sizeof(path), "data/ecat/link_%Y%m%d_%H%M%S.csv", localtime(&now));
+        csv = fopen(path, "w");
+        if (csv) {
+            fprintf(csv, "cycle,proc_us,jitter_us,wkc,state,alcode,sent,in_hex\n");
+        } else {
+            printf("warning: cannot open %s\n", path);
+        }
     }
 
     QueryPerformanceFrequency((LARGE_INTEGER *)&freq);
@@ -255,7 +261,7 @@ int main(int argc, char *argv[])
     if (csv) fclose(csv);
 
     printf("\n=== link summary ===\n");
-    printf("cycles         : %d\n", cycles);
+    printf("cycles         : %lld\n", cycles);
     printf("WKC errors     : %d\n", wkc_err);
     printf("state != OP    : %d\n", state_err);
     printf("late (>%dus)   : %d\n", cycle_us / 2, late);
@@ -267,7 +273,8 @@ int main(int argc, char *argv[])
     printf("\n");
     if (drop_at_s >= 0)
         printf("fault/recover  : seen=%d recovered=%d\n", fault_seen, recovered);
-    printf("csv            : %s\n", path);
+    if (path[0]) printf("csv            : %s\n", path);
+    else         printf("csv            : disabled (--no-csv)\n");
     printf("final state    : 0x%02X code=0x%04X\n",
            ctx.slavelist[1].state, ctx.slavelist[1].ALstatuscode);
 
