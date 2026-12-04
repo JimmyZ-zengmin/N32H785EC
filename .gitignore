@@ -12,6 +12,10 @@ examples/**/*.map
 tools/**/*.obj
 tools/**/*.pdb
 tools/**/*.ilk
+tools/*.exe
+tools/*.obj
+tools/*.pdb
+tools/*.ilk
 build/
 data/
 *.o
@@ -24,3 +28,8 @@ __pycache__/
 *.pyc
 Thumbs.db
 desktop.ini
+
+# MSVC objects in repo root
+*.obj
+*.pdb
+*.ilk

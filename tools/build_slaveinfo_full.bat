@@ -12,7 +12,7 @@ set INCLUDE=%VCTOOLS%\include;%SDKINC%\ucrt;%SDKINC%\um;%SDKINC%\shared;%SDKINC%
 set LIB=%VCTOOLS%\lib\x64;%SDKLIB%\ucrt\x64;%SDKLIB%\um\x64
 
 cd /d "%~dp0.."
-set S=.audit\soem\SOEM
+set S=third_party\soem\SOEM
 
 cl /nologo /O2 /D_CRT_SECURE_NO_WARNINGS ^
   /I"%S%\include" /I"%S%\build\include" /I"%S%\osal" /I"%S%\osal\win32" ^

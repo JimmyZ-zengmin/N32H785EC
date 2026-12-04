@@ -19,6 +19,20 @@ for SII/SM/FMMU inspection.
 
 Requires **Npcap** (https://npcap.com).
 
+## SOEM toolchain
+
+`third_party/soem/SOEM/` contains the full SOEM source used by the test
+tools, including the Windows OSAL/NIC layer and the Npcap SDK headers/import
+libs. This is what makes the test tools rebuildable, not just prebuilt.
+
+One-click rebuild (MSVC x64):
+
+```bat
+tools\build_selftest.cmd
+```
+
+It produces `tools\selftest\ecat_master_app.exe` and `slaveinfo_full.exe`.
+
 ## soem_patch/
 
 Source and build scripts for the two patches:

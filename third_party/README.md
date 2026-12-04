@@ -6,6 +6,11 @@
   Upstream: https://github.com/rt-labs/SOES
   Only the core stack is vendored; the board HAL is in `firmware/soes_port/`.
 
+- `soem/` — SOEM EtherCAT master library, GPLv3 + commercial dual license.
+  Used by the Windows self-test tools. Vendored with the Windows OSAL/NIC
+  layer and the Npcap SDK headers/import libs. Patches live in `tools/`.
+  Upstream: https://github.com/OpenEtherCATsociety/SOEM
+
 ## Not vendored
 
 - **Nations N32H7x5_EtherCAT 1.5.0 SDK** — vendor SDK, not redistributed here.
@@ -15,10 +20,6 @@
 
   Needed parts: CMSIS device headers, `n32h7xx_std_periph_driver` sources
   (GPIO/RCC/PWR/misc), and `eschw/n32h7x5ec_esc.c`.
-
-- **SOEM** — used only by the Windows self-test tool, GPLv3 + commercial
-  dual license. Source and patches are in `tools/`; the prebuilt exe is a
-  convenience. Upstream: https://github.com/OpenEtherCATsociety/SOEM
 
 ## Licensing note
 

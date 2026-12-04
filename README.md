@@ -105,10 +105,28 @@ tools/
   soem_patch/       SOEM patches (single-slave loopback, WKC filter)
 docs/               quick start, compatibility, troubleshooting
 hardware/           schematic / PCB / BOM (to be added)
-third_party/        vendored SOES (GPLv2); SDK not included
+third_party/        vendored SOES (GPLv2) + SOEM (GPLv3, for selftest);
+                    Nations SDK not included
 ```
 
 ---
+
+## SOEM master toolchain (for quick testing)
+
+The package includes both the **prebuilt** tools and the **full SOEM source**
+needed to rebuild them:
+
+- `third_party/soem/SOEM/` — SOEM core, Windows OSAL/NIC layer, Npcap SDK
+  headers/import libs.
+- `tools/selftest/ecat_master_app.exe` — scan, OP, cyclic PDO, CSV, fault
+  injection.
+- `tools/selftest/slaveinfo_full.exe` — standard SII/SM/FMMU dump.
+- `tools/build_selftest.cmd` — rebuild both from the vendored source (MSVC
+  x64 required).
+
+Users who only want to test the board install **Npcap**, then run
+`selftest.bat`. Users who want to modify the master code build it with
+`tools\build_selftest.cmd`.
 
 ## Build firmware
 
