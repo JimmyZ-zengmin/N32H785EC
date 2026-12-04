@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EtherCATInfo Version="1.2">
+  <Vendor>
+    <Id>0</Id>
+    <Name LcId="1033">Open EtherCAT Board (development identity)</Name>
+  </Vendor>
+  <Descriptions>
+    <Groups>
+      <Group>
+        <Type>N32H785EC_IO</Type>
+        <Name LcId="1033">N32H785EC EtherCAT IO</Name>
+      </Group>
+    </Groups>
+    <Devices>
+      <Device Physics="YY">
+        <Type ProductCode="#x4E333248" RevisionNo="#x00000001">N32H785EC EtherCAT IO</Type>
+        <Name LcId="1033">N32H785EC EtherCAT IO Board</Name>
+        <GroupType>N32H785EC_IO</GroupType>
+        <Fmmu>Outputs</Fmmu>
+        <Fmmu>Inputs</Fmmu>
+        <Sm ControlByte="#x26" DefaultSize="128" Enable="1" StartAddress="#x1000">MBoxOut</Sm>
+        <Sm ControlByte="#x22" DefaultSize="128" Enable="1" StartAddress="#x1080">MBoxIn</Sm>
+        <Sm ControlByte="#x24" Enable="1" StartAddress="#x1100">Outputs</Sm>
+        <Sm ControlByte="#x20" Enable="1" StartAddress="#x1180">Inputs</Sm>
+        <RxPdo Fixed="true" Mandatory="true" Sm="2">
+          <Index>#x1600</Index>
+          <Name LcId="1033">Outputs</Name>
+          <Entry>
+            <Index>#x7000</Index>
+            <SubIndex>#x1</SubIndex>
+            <BitLen>8</BitLen>
+            <Name LcId="1033">LED</Name>
+            <DataType>BOOL</DataType>
+          </Entry>
+        </RxPdo>
+        <TxPdo Fixed="true" Mandatory="true" Sm="3">
+          <Index>#x1A00</Index>
+          <Name LcId="1033">Inputs</Name>
+          <Entry>
+            <Index>#x6000</Index>
+            <SubIndex>#x1</SubIndex>
+            <BitLen>8</BitLen>
+            <Name LcId="1033">Button</Name>
+            <DataType>BOOL</DataType>
+          </Entry>
+          <Entry>
+            <Index>#x6000</Index>
+            <SubIndex>#x2</SubIndex>
+            <BitLen>32</BitLen>
+            <Name LcId="1033">Encoder</Name>
+            <DataType>UDINT</DataType>
+          </Entry>
+        </TxPdo>
+        <Mailbox DataLinkLayer="true">
+          <CoE CompleteAccess="false" PdoUpload="true" SdoInfo="true"/>
+        </Mailbox>
+        <Dc>
+          <OpMode>
+            <Name LcId="1033">DcOff</Name>
+            <Desc LcId="1033">DC unused</Desc>
+            <AssignActivate>#x0000</AssignActivate>
+          </OpMode>
+        </Dc>
+        <Eeprom>
+          <ByteSize>2048</ByteSize>
+          <ConfigData>803F8100102700</ConfigData>
+          <BootStrap>0010800080108000</BootStrap>
+        </Eeprom>
+      </Device>
+    </Devices>
+  </Descriptions>
+</EtherCATInfo>

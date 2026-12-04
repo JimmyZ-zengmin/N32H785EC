@@ -1,0 +1,58 @@
+# Tools
+
+## selftest/
+
+`ecat_master_app.exe` — Windows link tester built from SOEM + two patches.
+
+```
+ecat_master_app.exe auto 1000 5 --out 1
+```
+
+- `auto`: pick the first Ethernet adapter (Realtek works)
+- `1000`: 1 ms cycle
+- `5`: 5 seconds
+- `--out 1`: write 1 to the first output byte (LED)
+- CSV: `data/ecat/link_*.csv`
+
+`slaveinfo_full.exe` — standard SOEM slaveinfo with the same patches, useful
+for SII/SM/FMMU inspection.
+
+Requires **Npcap** (https://npcap.com).
+
+## soem_patch/
+
+Source and build scripts for the two patches:
+
+| Patch | Why |
+|---|---|
+| `ec_config_patch.c` | SOEM writes `DLCTL=1`, clearing the P1 loopback on a single-slave setup. Preserve `0x0C01` before detection and configuration. |
+| `nicdrv_patch.c` | Npcap may deliver our own outgoing frame; drop WKC=0 frames in `ecx_inframe`. |
+
+Build (MSVC x64):
+
+```bat
+build_master_app.bat
+build_slaveinfo_full.bat
+```
+
+## make_identity.py
+
+Change Vendor ID / Product Code / Revision in both ESI and SII:
+
+```bash
+python make_identity.py --esi ../esi/N32H785EC_EtherCAT_IO.xml \
+  --sii ../esi/N32H785EC_EtherCAT_IO_SII.bin \
+  --vendor 0x00000E17 --product 0x4E333248 --rev 1 \
+  --outdir build/identity
+```
+
+## ecat_link_report.py
+
+Analyze a CSV from `ecat_master_app.exe`:
+
+```bash
+python ecat_link_report.py data/ecat/link_*.csv
+```
+
+Reports cycles, WKC errors, state changes, jitter percentiles, encoder
+monotonicity, and fault-window rows (`sent=0`).

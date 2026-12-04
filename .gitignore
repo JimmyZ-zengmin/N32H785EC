@@ -1,0 +1,22 @@
+# build outputs
+firmware/soes_port/build/
+firmware/soes_port/*.elf
+firmware/soes_port/*.map
+firmware/esc_io_port/build/
+firmware/esc_io_port/*.elf
+firmware/esc_io_port/*.map
+tools/**/*.obj
+tools/**/*.pdb
+tools/**/*.ilk
+build/
+data/
+*.o
+*.d
+
+# IDE / OS
+.vs/
+.vscode/
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini

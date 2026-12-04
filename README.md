@@ -1,0 +1,172 @@
+# N32H785EC EtherCAT IO Board
+
+A small, open EtherCAT slave board based on the **Nations N32H785EC** MCU
+(Cortex-M7, on-chip ESC) and two **YT8512H** PHYs.
+
+This repository contains the firmware, ESI/SII device description, and a
+one-click self-test. The goal is simple: **plug it in, import the ESI, and it
+works with a standard EtherCAT master.**
+
+---
+
+## Hardware
+
+| Item | Value |
+|---|---|
+| MCU | N32H785XKB7EC, BGA-265, Cortex-M7 |
+| ESC | on-chip, `0x400B0000`, 2 x MII |
+| PHY | YT8512H x2, U5 = P0/J1 (addr 2), U6 = P1/J2 (addr 3) |
+| EEPROM | AT24C32, SII image |
+| IO | LED2 (PB2) output, encoder counter input |
+| Board size | 100 x 100 mm |
+
+> Hardware design files (schematic / PCB / BOM) go into `hardware/`.
+> Currently a placeholder; add them before publishing the hardware.
+
+---
+
+## What is implemented
+
+- EtherCAT slave stack: **SOES 2.x** (GPLv2), running on the on-chip ESC.
+- Standard object dictionary:
+  - `0x6000 sub1` Button (BOOL)
+  - `0x6000 sub2` Encoder (UINT32)
+  - `0x7000 sub1` LED (BOOL)
+- SM0/SM1: 128 B mailbox, CoE.
+- SM2: 1 byte output; SM3: 5 bytes input.
+- AL state machine: INIT / PREOP / SAFEOP / OP, error acknowledge.
+- Watchdog: master stops -> SAFEOP + ERROR (0x1B), safe output.
+- 1 ms application cycle; measured 1 kHz cyclic data with WKC = 0 errors.
+
+---
+
+## Quick start (3 steps)
+
+### 1. Connect
+
+- **J1 -> PC Ethernet port**
+- **J2 left open** (single slave; P1 is looped internally by the firmware)
+- Power the board; LED1 should be on.
+
+### 2. Run the self-test (Windows)
+
+Install [Npcap](https://npcap.com) first, then double-click:
+
+```
+selftest.bat
+```
+
+Expected:
+
+```
+slave1 name='N32H785EC EtherCAT' man=0x00000000 id=0x4E333248
+OP reached
+cycles 5000, WKC errors 0
+[PASS]
+```
+
+### 3. Connect your master
+
+- **TwinCAT 3**: copy `esi/N32H785EC_EtherCAT_IO.xml` to
+  `C:\TwinCAT\3.1\Config\Io\EtherCAT`, restart XAE, scan.
+- **CODESYS**: install EtherCAT Master SL, import the ESI, scan.
+- **SOEM**: already covered by `selftest.bat`.
+
+Detailed steps: [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
+
+---
+
+## Repository layout
+
+```
+firmware/
+  soes_port/        SOES slave application + board layer + build script
+  prebuilt/         prebuilt firmware binary (factory image)
+  esc_io_port/      official ESC_IO board layer port (reference)
+esi/
+  N32H785EC_EtherCAT_IO.xml       ESI for masters
+  N32H785EC_EtherCAT_IO_SII.bin   matching SII EEPROM image
+tools/
+  selftest/         prebuilt Windows link tester + source
+  soem_patch/       SOEM patches (single-slave loopback, WKC filter)
+docs/               quick start, compatibility, troubleshooting
+hardware/           schematic / PCB / BOM (to be added)
+third_party/        vendored SOES (GPLv2); SDK not included
+```
+
+---
+
+## Build firmware
+
+Requirements:
+
+1. `arm-none-eabi-gcc`
+2. Nations **N32H7x5_EtherCAT 1.5.0** SDK (not redistributed here).
+   Extract to `third_party/Nations.N32H7x5_EtherCAT.1.5.0/` or set `N32_SDK`.
+3. SOES core already vendored under `third_party/soes/soes/`.
+
+```bash
+cd firmware/soes_port
+build_soes.cmd
+```
+
+Output: `soes_port.elf` / `soes_port.bin`.
+
+Flash with your SWD tool (the factory image is in `firmware/prebuilt/`).
+
+---
+
+## Device identity (important)
+
+The current ESI/SII uses a **development identity**:
+
+```
+Vendor ID    : 0x00000000   (placeholder, not an assigned ETG ID)
+Product Code : 0x4E333248
+Revision     : 0x00000001
+Name         : N32H785EC EtherCAT
+```
+
+Before selling or claiming conformance, replace it with your own
+**ETG Vendor ID** and regenerate **both** ESI and SII from the same profile.
+See [`esi/README.md`](esi/README.md).
+
+---
+
+## Compatibility
+
+| Master | Status | Notes |
+|---|---|---|
+| SOEM (Windows) | **verified** | Realtek NIC, Npcap, 1 kHz, WKC 0 |
+| TwinCAT 3 | expected, not verified here | needs Intel NIC (I210/I219/I350/82574L) |
+| CODESYS Control Win | expected, not verified here | EtherCAT Master SL; Intel NIC recommended |
+| IgH (Linux) | expected, not verified here | PREEMPT_RT |
+
+Do not read "expected" as "supported". See
+[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
+
+---
+
+## License
+
+Firmware links **SOES**, which is GPLv2 (with a linking exception). See
+`LICENSE` and `third_party/soes/LICENSE`. If you need a closed-source product,
+purchase a commercial SOES license from rt-labs.
+
+The self-test tool is built from **SOEM** (GPLv3 + commercial dual license).
+Its source and patches are in `tools/`; if you redistribute the binary, comply
+with GPLv3 or buy a commercial SOEM license.
+
+Hardware license: add your preferred open hardware license (CERN-OHL / TAPR)
+before publishing the design files.
+
+---
+
+## Status / roadmap
+
+- [x] SOES slave, ESI/SII, selftest, 1 kHz cyclic data
+- [x] Watchdog + safe output + recovery
+- [ ] TwinCAT / CODESYS measured with an Intel NIC
+- [ ] DC SYNC0 support
+- [ ] Multi-slave daisy chain (remove single-slave loopback patch)
+- [ ] Hardware design files
