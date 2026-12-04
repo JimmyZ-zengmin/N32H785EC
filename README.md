@@ -20,8 +20,17 @@ works with a standard EtherCAT master.**
 | IO | LED2 (PB2) output, encoder counter input |
 | Board size | 100 x 100 mm |
 
-> Hardware design files (schematic / PCB / BOM) go into `hardware/`.
-> Currently a placeholder; add them before publishing the hardware.
+| Top | Angle |
+|---|---|
+| ![Board top](docs/images/board_top.jpg) | ![Board angle](docs/images/board_angle.jpg) |
+
+Hardware files currently included:
+
+- `hardware/gerber/Gerber_PCB3_2026-11-05.zip` — JLC/EasyEDA Gerber export
+  (4-layer, 2026-11-05).
+
+Still to add: EasyEDA source project, schematic PDF, BOM and assembly drawing.
+See `hardware/README.md`.
 
 ---
 
