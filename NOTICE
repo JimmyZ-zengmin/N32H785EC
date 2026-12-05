@@ -1,19 +1,23 @@
 N32H785EC EtherCAT IO Board
 
+Project software and documentation
+  MIT License, see LICENSE.
+  Copyright (c) 2026 JimmyZ-zengmin.
+
 Firmware
   Links SOES (GPLv2 with linking exception).
-  See LICENSE and third_party/soes/LICENSE.
+  See third_party/soes/LICENSE.
   Closed-source use requires a commercial SOES license from rt-labs.
 
 Self-test tool
   Built from SOEM (GPLv3 + commercial dual license).
-  Source and patches are in tools/.
+  Source and patches are in tools/ and third_party/soem/.
   If you redistribute the binary, comply with GPLv3 or buy a commercial
   SOEM license.
 
-Hardware
-  License to be chosen by the author before publishing design files.
-  Suggested: CERN-OHL-S-2.0 or CERN-OHL-W-2.0.
+Hardware design files
+  Distributed under the repository MIT license unless a separate
+  CERN-OHL-S/W license is added by the author.
 
 Documents
   Unless otherwise stated, CC BY-SA 4.0.

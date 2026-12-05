@@ -54,4 +54,6 @@ separately from the PCB editor.
 
 ## License
 
-Add the open-hardware license you choose (CERN-OHL-S/W, TAPR, etc.) here.
+The repository is MIT licensed (see root `LICENSE`). The hardware design files
+are distributed under the same MIT license unless a separate CERN-OHL-S/W or
+TAPR license is added later.
