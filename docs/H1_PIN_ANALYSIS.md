@@ -99,10 +99,14 @@ later build a high-frequency power stage.
 | 69 | PA5 | ADC1_INP19 / DAC2_OUT |
 | 37* | PA2 | ADC1_INP14 |
 | 57* | PC0 | ADC1_INP10 |
+| 58* | PC1 | ADC1_INP11 |
 | 59* | PC2 | ADC1_INP12 |
 | 17* | PC4 | ADC1_INP4 |
+| 18* | PC5 | ADC1_INP8 / COMP1_OUT |
 | 71* | PF3 | ADC3_INP5 |
 | 73* | PF5 | ADC3_INP4 |
+| 77* | PF2 | SHRTIM2_CHB1 / GTIMA1_CH3 |
+| 38* | PA3 | ADC1_INP15 / GTIMA1_CH4 |
 | 34 | PF7 | ADC3_INP3 |
 | 39* | PF10 | ADC3_INP6 |
 | 19* | PI15 | ADC2/3_INP17 |
