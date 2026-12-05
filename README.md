@@ -260,4 +260,4 @@ No warranty; this is a development board, not a certified industrial product.
 - [ ] DC SYNC0 support
 - [ ] Multi-slave daisy chain (remove single-slave loopback patch)
 - [x] Hardware design files (EasyEDA source, Gerber, schematic, BOM)
-- [ ] TCM — precise inference-time AI framework (coming soon)
+- [ ] TCM — fixed-inference-time AI framework for N32H785EC (software, coming soon)
