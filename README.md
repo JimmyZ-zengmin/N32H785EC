@@ -59,8 +59,12 @@ See `hardware/README.md`.
 | EtherCAT cycle | 1 kHz, 30k cycles, WKC 0, 0 late | measured, J1 |
 | Host cycle jitter | avg 0.2 us, p99 6 us, max 210 us | measured, Windows/Npcap |
 | Host round-trip | avg 145 us, p99 363 us | measured, **not** wire latency |
+| 2 h soak | **FAIL**: 70 WKC / 7.2 M, host-side; `0x030C` invalid | not a board qualification |
 | DC sync accuracy | not tested / not enabled | not claimed |
 | J2 data | link 100 Mbps, chain data pending | partial |
+
+2 h soak detail and host-bench attribution:
+[`docs/TEST_REPORT.md`](docs/TEST_REPORT.md). It is a FAIL, not a hidden pass.
 
 **DC caveat:** the ESC has DC hardware (`Has DC: 1`), but the ESI declares
 `DcOff` and the firmware does not enable SYNC0. There is no DC accuracy number

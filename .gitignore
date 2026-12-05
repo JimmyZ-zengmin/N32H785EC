@@ -21,7 +21,8 @@ data/
 *.o
 *.d
 
-# IDE / OS
+# IDE / OS / local agent memory
+.workbuddy/
 .vs/
 .vscode/
 __pycache__/

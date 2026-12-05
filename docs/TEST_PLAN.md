@@ -12,7 +12,7 @@ are marked **BLOCKED**, not skipped silently.
 
 | # | Test | Status | Evidence |
 |---|---|---|---|
-| 1 | EtherCAT 2 h soak + ESC error counters | **FAIL** — full 7200 s completed, WKC errors 70 / state!=OP 0; `0x030C` unreadable (saturated at start); needs power-cycle rerun | `docs/evidence/SOAK_2H_2026-12-04_evidence.zip` |
+| 1 | EtherCAT 2 h soak + ESC error counters | **FAIL** — full 7200 s completed, WKC errors 70 / state!=OP 0; host-side attribution; `0x030C` unreadable (saturated at start); needs power-cycle rerun | `docs/TEST_REPORT.md`, `docs/evidence/SOAK_2H_2026-12-04_evidence.zip` |
 | 2 | Power / clock / reset | planned, needs DMM + scope | `docs/evidence/POWER_*.md` |
 | 3 | Production flash + blank SII recovery | ready | `docs/evidence/PROGRAMMING_*.md` |
 | 4 | DC SYNC0 feasibility | ready, firmware not DC-capable | `docs/evidence/DC_*.md` |
