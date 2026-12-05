@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this board or design, please cite it."
+title: "N32H785EC EtherCAT IO Board"
+abstract: "Open N32H785EC EtherCAT IO board: on-chip ESC, 2 x 100M PHY, RS485, CAN, motor-control headers and SOES firmware."
+type: software
+authors:
+  - family-names: "Zeng"
+    given-names: "Jimmy"
+    alias: "JimmyZ-zengmin"
+repository-code: "https://github.com/JimmyZ-zengmin/N32H785EC"
+url: "https://github.com/JimmyZ-zengmin/N32H785EC"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-05"
+keywords:
+  - EtherCAT
+  - N32H785EC
+  - stepper
+  - FOC
+  - open hardware

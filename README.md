@@ -232,16 +232,23 @@ Do not read "expected" as "supported". See
 
 ## License
 
-Firmware links **SOES**, which is GPLv2 (with a linking exception). See
-`LICENSE` and `third_party/soes/LICENSE`. If you need a closed-source product,
-purchase a commercial SOES license from rt-labs.
+**Project firmware, hardware design files and documentation: MIT.** See
+[`LICENSE`](LICENSE). You can use, modify and redistribute them, including in
+commercial products, as long as the copyright notice and permission notice are
+retained.
 
-The self-test tool is built from **SOEM** (GPLv3 + commercial dual license).
-Its source and patches are in `tools/`; if you redistribute the binary, comply
-with GPLv3 or buy a commercial SOEM license.
+If you use this board or design in a product, please keep the attribution and
+cite the repository — see [`CITATION.cff`](CITATION.cff).
 
-Hardware license: add your preferred open hardware license (CERN-OHL / TAPR)
-before publishing the design files.
+Third-party components keep their own licenses:
+
+- **SOES** is GPLv2 with a linking exception: `third_party/soes/LICENSE`.
+  If you distribute a product that links SOES, comply with that license.
+- **SOEM** (used by the Windows self-test tools) is GPLv3: `third_party/soem/`.
+  If you redistribute the binaries, comply with GPLv3.
+- EtherCAT is a registered trademark of Beckhoff Automation GmbH & Co. KG.
+
+No warranty; this is a development board, not a certified industrial product.
 
 ---
 

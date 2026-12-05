@@ -54,6 +54,6 @@ separately from the PCB editor.
 
 ## License
 
-The repository is MIT licensed (see root `LICENSE`). The hardware design files
-are distributed under the same MIT license unless a separate CERN-OHL-S/W or
-TAPR license is added later.
+MIT, same as the repository (see root `LICENSE`). You can use and modify the
+hardware design files, including commercially, as long as the copyright and
+permission notice are retained. Attribution/citation is appreciated.
