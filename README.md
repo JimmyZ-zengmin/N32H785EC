@@ -259,4 +259,5 @@ No warranty; this is a development board, not a certified industrial product.
 - [ ] TwinCAT / CODESYS measured with an Intel NIC
 - [ ] DC SYNC0 support
 - [ ] Multi-slave daisy chain (remove single-slave loopback patch)
-- [ ] Hardware design files
+- [x] Hardware design files (EasyEDA source, Gerber, schematic, BOM)
+- [ ] TCM — precise inference-time AI framework (coming soon)

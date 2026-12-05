@@ -6,25 +6,23 @@
 
 > 这是开发/评估板，不是经过 EMC/ESD 或 ETG 一致性认证的量产产品。
 
-![board top](docs/images/board_top.jpg)
-
 ---
 
 ## 1. 主要参数
 
-| 项目 | 参数 |
-|---|---|
-| 主控 | N32H785XKB7EC，Cortex-M7 + Cortex-M4，BGA-265 |
-| 存储 | 4 MB Flash，1 MB TCM，480 KB System SRAM |
-| 运算 | CORDIC + FMAC，适合 FOC/三角函数/滤波 |
-| EtherCAT | 片内 ESC，2 个 MII 端口，2 × YT8512H 100M PHY |
-| EtherCAT 存储 | AT24C32，4 KB，SII 配置 |
-| 现场总线 | 2 × RS485，2 × CAN FD |
-| 调试 | 2 × 5 SWD + USART1 调试口 |
-| 扩展 | H1/H2 2 × 39 排针，3 组 20pin 电机驱动排针 |
-| 电源 | 5 V 输入 → 3.3 V / VCORE；24 V 电机电源外部输入 |
-| 板型 | 100 × 100 mm，6 层，2026-12-04 版本 |
-| 开源协议 | MIT（第三方 SOES/SOEM 遵循各自许可证） |
+| 项目          | 参数                                          |
+| ----------- | ------------------------------------------- |
+| 主控          | N32H785XKB7EC，Cortex-M7 + Cortex-M4，BGA-265 |
+| 存储          | 4 MB Flash，1 MB TCM，480 KB System SRAM      |
+| 运算          | CORDIC + FMAC，适合 FOC/三角函数/滤波                |
+| EtherCAT    | 片内 ESC，2 个 MII 端口，2 × YT8512H 100M PHY      |
+| EtherCAT 存储 | AT24C32，4 KB，SII 配置                         |
+| 现场总线        | 2 × RS485，2 × CAN FD                        |
+| 调试          | 2 × 5 SWD + USART1 调试口                      |
+| 扩展          | H1/H2 2 × 39 排针，3 组 20pin 电机驱动排针            |
+| 电源          | 5 V 输入 → 3.3 V / VCORE；24 V 电机电源外部输入        |
+| 板型          | 100 × 100 mm，6 层，2026-12-04 版本              |
+| 开源协议        | MIT（第三方 SOES/SOEM 遵循各自许可证）                  |
 
 ---
 
@@ -98,16 +96,16 @@
 
 板上有 **3 组 20pin 电机驱动排针**，不是普通 GPIO 排针。H1/H2 引出的关键资源包括：
 
-| 资源 | 用途 |
-|---|---|
+| 资源            | 用途                                  |
+| ------------- | ----------------------------------- |
 | ATIM1 / ATIM4 | 3 相互补 PWM + 死区 + 刹车，适合 BLDC / 多相功率级 |
-| ATIM3 | 部分互补 PWM / 刹车 |
-| SHRTIM2 | 100 ps 高分辨率 PWM，适合开关电源/高频功率级 |
-| ADC1/2/3 | 相电流、母线电压、温度采样 |
-| DAC1/2 | 电流基准 / 比较器阈值 |
-| COMP1–4 | 硬件过流、过零、窗口保护 |
-| SPI7 | 智能驱动配置/状态（与 ATIM4 共用 PJ1–PJ4，二选一） |
-| 编码器定时器 | 增量编码器/霍尔接口 |
+| ATIM3         | 部分互补 PWM / 刹车                       |
+| SHRTIM2       | 100 ps 高分辨率 PWM，适合开关电源/高频功率级        |
+| ADC1/2/3      | 相电流、母线电压、温度采样                       |
+| DAC1/2        | 电流基准 / 比较器阈值                        |
+| COMP1–4       | 硬件过流、过零、窗口保护                        |
+| SPI7          | 智能驱动配置/状态（与 ATIM4 共用 PJ1–PJ4，二选一）   |
+| 编码器定时器        | 增量编码器/霍尔接口                          |
 
 > 20pin 排针不能走电机相电流；电机功率请走独立端子。20pin 的具体分配见 `docs/BOARD_RESOURCE_INVENTORY.md`。
 
@@ -115,21 +113,21 @@
 
 ## 3. 支持的功能
 
-| 功能 | 状态 |
-|---|---|
-| EtherCAT 从站，INIT/PREOP/SAFEOP/OP | ✅ 已验证 |
-| 1 kHz 周期数据，1 B 输出 / 6 B 输入 | ✅ 30k 周期 WKC=0 |
-| 看门狗：主站停发 → SAFEOP+ERROR | ✅ 已验证 |
-| J1 数据通路 | ✅ 已验证 |
-| J2 链路 100 Mbps | ✅ 已验证；数据需第二从站 |
-| RS485 ×2 | ✅ 板内环回验证，最高 18.73 Mbaud |
-| CAN / CAN FD ×2 | ✅ 双节点验证，5 Mbit/s FD |
-| AT24C32 / SII | ✅ 读写验证 |
-| SWD + USART1 调试 | ✅ 可用 |
-| 电机 PWM / ADC / 比较器扩展 | ✅ 资源已引出，驱动板需自备 |
-| DC SYNC0 | ⏳ 硬件有，固件未启用 |
-| USB | ⏳ 硬件预留，固件未实现 |
-| EMC / ESD / ETG 一致性 | ❌ 未做，开发板不宣称工业认证 |
+| 功能                               | 状态                      |
+| -------------------------------- | ----------------------- |
+| EtherCAT 从站，INIT/PREOP/SAFEOP/OP | ✅ 已验证                   |
+| 1 kHz 周期数据，1 B 输出 / 6 B 输入       | ✅ 30k 周期 WKC=0          |
+| 看门狗：主站停发 → SAFEOP+ERROR          | ✅ 已验证                   |
+| J1 数据通路                          | ✅ 已验证                   |
+| J2 链路 100 Mbps                   | ✅ 已验证；数据需第二从站           |
+| RS485 ×2                         | ✅ 板内环回验证，最高 18.73 Mbaud |
+| CAN / CAN FD ×2                  | ✅ 双节点验证，5 Mbit/s FD     |
+| AT24C32 / SII                    | ✅ 读写验证                  |
+| SWD + USART1 调试                  | ✅ 可用                    |
+| 电机 PWM / ADC / 比较器扩展             | ✅ 资源已引出，驱动板需自备          |
+| DC SYNC0                         | ⏳ 硬件有，固件未启用             |
+| USB                              | ⏳ 硬件预留，固件未实现            |
+| EMC / ESD / ETG 一致性              | ❌ 未做，开发板不宣称工业认证         |
 
 ### 验证说明
 
@@ -148,25 +146,39 @@
 
 ---
 
-## 5. 开源资料
+## 5. TCM（即将开源）
 
-| 资料 | 位置 |
-|---|---|
-| EasyEDA Pro 源工程 | `hardware/easyeda/N32H785EC_Board_2026-12-04.epro2` |
+**TCM 是面向 MCU / 边缘端的精确推理时间 AI 框架。**
+
+很多 AI 框架只报告平均 FPS，到了控制环里却说不清最坏情况会卡多久。TCM 关注的是推理时延的可预测性：模型、调度和运行时一起设计，让推理时间可以被估算、被约束、被验证。
+
+- 推理时延可计算、可验证，不只看平均 FPS；
+- 面向 MCU / 边缘端，可与 EtherCAT 控制周期协同；
+- 目标是把“最坏情况”说清楚，而不是只跑一个 demo。
+
+**持续关注本项目，TCM 即将开源。**
+
+---
+
+## 6. 开源资料
+
+| 资料              | 位置                                                   |
+| --------------- | ---------------------------------------------------- |
+| EasyEDA Pro 源工程 | `hardware/easyeda/N32H785EC_Board_2026-12-04.epro2`  |
 | 6 层 Gerber + 钻孔 | `hardware/gerber/Gerber_N32H785EC_6L_2026-12-04.zip` |
-| 原理图 PDF | `hardware/schematic/N32H785EC_SCH_2026-12-04.pdf` |
-| BOM | `hardware/bom/N32H785EC_BOM_2026-12-04.xlsx` |
-| 固件源码 | `firmware/` |
-| 预编译固件 | `firmware/prebuilt/soes_port.hex` |
-| 测试报告 | `docs/TEST_REPORT.md` |
-| 硬件资源清单 | `docs/BOARD_RESOURCE_INVENTORY.md` |
-| H1 引脚分析 | `docs/H1_PIN_ANALYSIS.md` |
+| 原理图 PDF         | `hardware/schematic/N32H785EC_SCH_2026-12-04.pdf`    |
+| BOM             | `hardware/bom/N32H785EC_BOM_2026-12-04.xlsx`         |
+| 固件源码            | `firmware/`                                          |
+| 预编译固件           | `firmware/prebuilt/soes_port.hex`                    |
+| 测试报告            | `docs/TEST_REPORT.md`                                |
+| 硬件资源清单          | `docs/BOARD_RESOURCE_INVENTORY.md`                   |
+| H1 引脚分析         | `docs/H1_PIN_ANALYSIS.md`                            |
 
 GitHub：<https://github.com/JimmyZ-zengmin/N32H785EC>
 
 ---
 
-## 6. 许可证
+## 7. 许可证
 
 - 本项目固件、硬件设计文件、文档：**MIT**，可商用，保留版权和许可声明即可；
 - SOES：GPLv2 with linking exception；
