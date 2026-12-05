@@ -1,10 +1,16 @@
 # H1 pin analysis (N32H785EC, datasheet V1.2.0)
 
-Source: `99_原始导出/netlist.json` (H1) + `CN_DS_N32H785EC_Series_Datasheet_V1.2.0.pdf`
+Source: EasyEDA Pro live netlist 2026-12-05 (project `00000 / Board1`,
+PCB `6层136布局`) + `CN_DS_N32H785EC_Series_Datasheet_V1.2.0.pdf`
 + `firmware/esc_io_port/bsp_esc_port.c` (actual ESC pin usage).
 
 H1 is a 2x39 header. It is **not** a random GPIO breakout: it exposes the
 motor-control timer/analog resources of the MCU.
+
+Physical grouping (2026-12-05 live netlist): **H1 1–20 = Axis 1**,
+**H1 21–40 = Axis 2**, **H1 41–60 = Axis 3**, **H1 61–78 = common /
+analog / power**. The sections below group by function; for pin-order
+tables use `docs/OSHWHUB_INTRO.md` or the project HTML.
 
 ---
 
