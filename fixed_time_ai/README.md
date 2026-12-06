@@ -94,7 +94,13 @@ fixed_time_ai/
 
 ---
 
-## 7. 相关文档
+## 7. 协议
+
+**本框架不是 MIT，有单独的署名协议**：见 [LICENSE](LICENSE)。
+允许商用、闭源、修改，但必须在产品文档 / About / 论文中署名
+JimmyZ-zengmin 并给出仓库链接。板子和 EtherCAT 固件仍是 MIT，不受影响。
+
+## 8. 相关文档
 
 - `../docs/DAILY_PLAN_2026-12-06.md` — 今日工作计划
 - `../docs/TEST_REPORT.md` — 板级测试报告

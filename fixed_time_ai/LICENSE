@@ -1,0 +1,46 @@
+Attribution-Required License for the Fixed Inference-Time AI Framework
+
+Copyright (c) 2026 JimmyZ-zengmin (GitHub: JimmyZ-zengmin)
+Repository: https://github.com/JimmyZ-zengmin/N32H785EC
+
+This license applies ONLY to the contents of the `fixed_time_ai/` directory.
+All other files in the parent repository remain under the MIT License in
+`../LICENSE`.
+
+Permission is hereby granted, free of charge, to any person or entity
+obtaining a copy of the software in `fixed_time_ai/` (the "Framework"), to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Framework, and to permit persons to whom the Framework is furnished to do
+so, subject to the following conditions:
+
+1. ATTRIBUTION. Any use, publication, or distribution of the Framework, in
+   source or binary form, in whole or in part, MUST retain clear attribution
+   to the author and the original repository. This includes, but is not
+   limited to:
+   - retaining this LICENSE file and the above copyright notice in all
+     copies or substantial portions;
+   - in any product, product documentation, "About" screen, README, technical
+     report, or publication that uses or is derived from the Framework,
+     stating: "Includes the fixed inference-time AI framework by
+     JimmyZ-zengmin (https://github.com/JimmyZ-zengmin/N32H785EC)".
+   - if the Framework is modified, stating that modifications were made.
+
+2. NO ENDORSEMENT. The attribution requirement does not imply that the author
+   endorses your product or use case. Do not use the author's name or the
+   repository name to promote a derived product without factual accuracy.
+
+3. NO REMOVAL OF ATTRIBUTION. You may not remove, obscure, or circumvent the
+   attribution requirement, including by re-licensing the Framework in a way
+   that removes these conditions.
+
+THE FRAMEWORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE FRAMEWORK OR THE USE OR OTHER DEALINGS IN THE
+FRAMEWORK.
+
+Summary (non-legal, for humans): you may use this commercially, including in
+closed-source products, but you must credit JimmyZ-zengmin and link the
+original repository. If you do not want to credit, do not use it.

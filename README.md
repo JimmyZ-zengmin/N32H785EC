@@ -132,6 +132,12 @@ esi/
 examples/
   rs485/            verified dual RS485 example + wiring + results
   can/              verified CAN1/CAN2 example + wiring + results
+fixed_time_ai/      fixed inference-time AI framework on 1MB TCM
+                    (framework unnamed; see its README)
+  SPEC.md           plugin contract v0.1
+  firmware/         runtime, TCM layout, board WCET test
+  host/             weight export, real-data selftest, MAT reader
+  tests/            selftest report + board WCET measurements
 tools/
   selftest/         prebuilt Windows link tester + source
   flash/            portable pyocd ELF flashing
@@ -230,12 +236,51 @@ Do not read "expected" as "supported". See
 
 ---
 
+## Fixed inference-time AI framework (`fixed_time_ai/`)
+
+The N32H785EC has 1 MB of TCM. `fixed_time_ai/` is a platform for running
+third-party models with a **measurable, bounded inference time** — not a
+single model. The framework is unnamed; the directory name is a working name.
+
+- `SPEC.md` defines the plugin contract: 128-float input, N-class logits,
+  fixed-loop inference, no dynamic allocation, weights in DTCM, code in ITCM.
+- `firmware/ft_runtime.c` runs fixed ticks and records DWT cycle statistics
+  (min / max / spread / overrun).
+- `host/ft_export.py` exports trained weights to C arrays (DTCM section) with
+  a 2 ppm round-trip check.
+- `host/ft_selftest.py` runs a real-data (Ottawa bearing) pipeline check.
+- `tests/BOARD_WCET.md` records on-board measurements: 4096 ticks,
+  max 2369 cycles, spread 15 cycles (0.63%). S3 is marked **PARTIAL**,
+  not PASS — the remaining jitter source is not yet located.
+
+Hour-of-truth facts, stated plainly:
+
+- DTCM access cycles are fixed on this board; ITCM used for data is not
+  (255/256 rounds differed). The layout rule follows that measurement.
+- The DWT clock frequency must be calibrated per clock tree
+  (`ft_runtime_set_dwt_mhz()`); 200 MHz is one measured point, not a constant.
+- The selftest does **not** claim order-domain beats time-domain — the
+  available Ottawa export has no encoder channel, so no true order
+  resampling was done. See `fixed_time_ai/tests/selftest_report.md`.
+
+Licensing note: the AI framework has its OWN license. See
+`fixed_time_ai/LICENSE` and the License section below.
+
+---
+
 ## License
 
 **Project firmware, hardware design files and documentation: MIT.** See
 [`LICENSE`](LICENSE). You can use, modify and redistribute them, including in
 commercial products, as long as the copyright notice and permission notice are
 retained.
+
+**The `fixed_time_ai/` framework is NOT under MIT.** It has its own
+attribution-required license: [`fixed_time_ai/LICENSE`](fixed_time_ai/LICENSE).
+You may use it commercially, including in closed-source products, but you MUST
+attribute JimmyZ-zengmin and link this repository in your product documentation
+or About material. Removing the attribution is not permitted. Board hardware
+and EtherCAT firmware stay MIT; only the AI framework is affected.
 
 If you use this board or design in a product, please keep the attribution and
 cite the repository — see [`CITATION.cff`](CITATION.cff).
@@ -260,4 +305,4 @@ No warranty; this is a development board, not a certified industrial product.
 - [ ] DC SYNC0 support
 - [ ] Multi-slave daisy chain (remove single-slave loopback patch)
 - [x] Hardware design files (EasyEDA source, Gerber, schematic, BOM)
-- [ ] Fixed-inference-time AI framework on the 1MB TCM (unnamed, coming soon)
+- [x] Fixed-inference-time AI framework on the 1MB TCM (unnamed, v0.1, see `fixed_time_ai/`)
