@@ -39,3 +39,7 @@ desktop.ini
 tools/env.cmd
 third_party/Nations.*
 third_party/packs/*.pack
+
+# fixed_time_ai: NOLOAD DTCM section makes .bin huge; keep ELF only
+fixed_time_ai/firmware/*.bin
+fixed_time_ai/firmware/build/
