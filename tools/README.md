@@ -83,3 +83,19 @@ python ecat_link_report.py data/ecat/link_*.csv
 
 Reports cycles, WKC errors, state changes, jitter percentiles, encoder
 monotonicity, and fault-window rows (`sent=0`).
+
+## ecat_mgmt/
+
+Windows host-side management over pyads — identity, SDO read/write, health
+monitor. Requires the `ECAT_SVC` PLC agent shipped in `ecat_mgmt/plc/`:
+TwinCAT 3.1 serves no CoE over ADS, so the mailbox transaction has to be
+issued from a PLC task.
+
+```bash
+python ecat_mgmt/ecat_identify.py          # CoE 0x1018
+python ecat_mgmt/p03_monitor.py 10 300     # AL/SM/IFCV/LOST_LINK
+```
+
+See `ecat_mgmt/README.md` for the TwinCAT import steps and the three
+measured pitfalls (`bError` vs `wkc`, SM status semantics, out-of-range
+registers).
