@@ -1,8 +1,9 @@
 /* SOES 从站应用 —— 本板（N32H785EC 片内 ESC + YT8512H x2）
  *
- * 对象字典沿用 SOES rtl_slavedemo：
- *   0x6000 输入：button(BOOL) + encoder(UINT32)
- *   0x7000 输出：LED(BOOL)
+ * 远程 IO 对象字典：
+ *   0x6000 输入：DI(BYTE, bit0..3) + ADC0(UINT32, 低16位预留)
+ *   0x7000 输出：Outputs(BYTE, bit0=LED, bit1..4=DO0..DO3)
+ *   0x2001 诊断：帧计数器（不进 PDO）
  * 状态块 0x24010000：magic / AL status / DLSTS / 计数器 / 心跳
  */
 #include "bsp_esc_port.h"
@@ -20,8 +21,6 @@
 _Rbuffer Rb;
 _Wbuffer Wb;
 _Cbuffer Cb;
-uint32_t encoder_scale;
-uint32_t encoder_scale_mirror;
 
 static volatile uint32_t *const st = (volatile uint32_t *)ST_ADDR;
 
@@ -41,41 +40,90 @@ static uint32_t jit_last;        /* 上一帧到达时刻 */
 static uint32_t jit_hist[JIT_HIST];
 static uint32_t jit_hist_idx;
 
-static void led_init(void)
+/* 远程 IO 的物理层：
+ *   DO0..DO3 -> PG0 / PG1 / PG9 / PG10   推挽输出，H2 pin 6 / 7 / 69 / 70
+ *   DI0..DI3 <- PI3 / PI2 / PI9 / PI10   输入 + 上拉，H2 pin 17 / 18 / 21 / 22
+ *   LED      -> PB2                       低有效
+ * 这 8 根都核对过网表：每个网络上只有 MCU + 排针两个连接，没有 RC、没有
+ * 其他负载，也都不在 ESC 引脚表里。
+ */
+static void io_init(void)
 {
     GPIO_InitType gpio;
+
     RCC_EnableAHB5PeriphClk1(RCC_AHB5_PERIPHEN_M7_GPIOB, ENABLE);
+    RCC_EnableAHB5PeriphClk1(RCC_AHB5_PERIPHEN_M7_GPIOG, ENABLE);
+    RCC_EnableAHB5PeriphClk2(RCC_AHB5_PERIPHEN_M7_GPIOI, ENABLE);
+
+    /* LED2 绿，低有效 */
     GPIO_InitStruct(&gpio);
-    gpio.Pin          = GPIO_PIN_2;          /* LED2 绿，低有效 */
+    gpio.Pin          = GPIO_PIN_2;
     gpio.GPIO_Mode    = GPIO_MODE_OUTPUT_PP;
     gpio.GPIO_Pull    = GPIO_NO_PULL;
     gpio.GPIO_Current = GPIO_DC_2mA;
     GPIO_InitPeripheral(GPIOB, &gpio);
     GPIO_SetBits(GPIOB, GPIO_PIN_2);         /* 灭 */
+
+    /* DO0..DO3，上电全低 */
+    GPIO_InitStruct(&gpio);
+    gpio.Pin          = GPIO_PIN_0 | GPIO_PIN_1 | GPIO_PIN_9 | GPIO_PIN_10;
+    gpio.GPIO_Mode    = GPIO_MODE_OUTPUT_PP;
+    gpio.GPIO_Pull    = GPIO_NO_PULL;
+    gpio.GPIO_Current = GPIO_DC_2mA;
+    GPIO_InitPeripheral(GPIOG, &gpio);
+    GPIO_ResetBits(GPIOG, GPIO_PIN_0 | GPIO_PIN_1 | GPIO_PIN_9 | GPIO_PIN_10);
+
+    /* DI0..DI3，上拉输入：悬空读 1，接地读 0 */
+    GPIO_InitStruct(&gpio);
+    gpio.Pin          = GPIO_PIN_2 | GPIO_PIN_3 | GPIO_PIN_9 | GPIO_PIN_10;
+    gpio.GPIO_Mode    = GPIO_MODE_INPUT;
+    gpio.GPIO_Pull    = GPIO_PULL_UP;
+    gpio.GPIO_Current = GPIO_DC_2mA;
+    GPIO_InitPeripheral(GPIOI, &gpio);
 }
 
-/* 标准远程 IO 语义（SOES demo 原义）：
- *   0x6000 sub1 = button (BOOL)，sub2 = encoder (UINT32)
- *   0x7000 sub1 = LED (BOOL)
- * 不定义私有协议——这样任何标准主站/TwinCAT 都能直接接。
+/* 远程 IO 语义：
+ *   0x6000 sub1 = DI      (BYTE, bit0..3 = DI0..DI3)
+ *   0x6000 sub2 = ADC0    (UINT32, 低 16 位，预留)
+ *   0x7000 sub1 = Outputs (BYTE, bit0 = LED, bit1..4 = DO0..DO3)
+ *   0x2001 sub1 = FrameCounter (诊断，不进 PDO)
+ * 不定义私有协议——任何标准主站/TwinCAT 都能直接接。
  */
 void cb_get_inputs(void)
 {
-    Rb.button = 0;
-    Cb.reset_counter++;
-    Rb.encoder = Cb.reset_counter;   /* 标准语义：每帧递增的计数器 */
+    /* 一次读整个 GPIOI，再按引脚位置拼到 bit0..3 */
+    uint16_t v = GPIO_ReadInputData(GPIOI);
+
+    Rb.di = (uint8_t)(((v >> 3)  & 0x01u)         /* PI3  -> DI0 */
+                    | (((v >> 2)  & 0x01u) << 1)  /* PI2  -> DI1 */
+                    | (((v >> 9)  & 0x01u) << 2)  /* PI9  -> DI2 */
+                    | (((v >> 10) & 0x01u) << 3));/* PI10 -> DI3 */
+
+    Rb.adc0 = 0;                     /* 预留：ADC 还没接 */
+
+    Cb.reset_counter++;              /* 诊断计数，走 0x2001 */
 }
 
 void cb_set_outputs(void)
 {
-    if (Wb.LED & 0x01u) GPIO_ResetBits(GPIOB, GPIO_PIN_2);   /* 低有效：亮 */
-    else                GPIO_SetBits(GPIOB, GPIO_PIN_2);
+    uint8_t o = Wb.outputs;
+
+    /* bit0 = LED，低有效 */
+    if (o & 0x01u) GPIO_ResetBits(GPIOB, GPIO_PIN_2);
+    else           GPIO_SetBits(GPIOB, GPIO_PIN_2);
+
+    /* bit1..4 = DO0..DO3 -> PG0 / PG1 / PG9 / PG10 */
+    if (o & 0x02u) GPIO_SetBits(GPIOG, GPIO_PIN_0);  else GPIO_ResetBits(GPIOG, GPIO_PIN_0);
+    if (o & 0x04u) GPIO_SetBits(GPIOG, GPIO_PIN_1);  else GPIO_ResetBits(GPIOG, GPIO_PIN_1);
+    if (o & 0x08u) GPIO_SetBits(GPIOG, GPIO_PIN_9);  else GPIO_ResetBits(GPIOG, GPIO_PIN_9);
+    if (o & 0x10u) GPIO_SetBits(GPIOG, GPIO_PIN_10); else GPIO_ResetBits(GPIOG, GPIO_PIN_10);
 }
 
 /* 链路层安全：OP 掉线 / 看门狗超时 → 输出回安全态 */
 static void app_safeoutput(void)
 {
     GPIO_SetBits(GPIOB, GPIO_PIN_2);          /* LED 灭 */
+    GPIO_ResetBits(GPIOG, GPIO_PIN_0 | GPIO_PIN_1 | GPIO_PIN_9 | GPIO_PIN_10);
 }
 
 static esc_cfg_t config =
@@ -117,7 +165,7 @@ int main(void)
     ESC_BSP_RCCConfiguration();
     ESC_BSP_PHYInterfaceInit();
     (void)ESC_BSP_ModuleInit();
-    led_init();
+    io_init();
 
     /* 单从站台架：上电就把 P1 内部环回闭合，保证主站 BRD 检测就有回帧。
        多从站菊花链版本要删掉这一行。 */

@@ -26,18 +26,27 @@ Output: `soes_port.elf` / `soes_port.hex`.
 
 ## Application profile
 
-Standard remote IO, no private protocol:
+Remote IO, no private protocol:
 
-| Object | Type | PDO |
-|---|---|---|
-| `0x6000:1` Button | BOOL | TxPDO `0x1A00` |
-| `0x6000:2` Encoder | UINT32 | TxPDO `0x1A00` |
-| `0x7000:1` LED | BOOL | RxPDO `0x1600` |
+| Object | Type | PDO | Pin |
+|---|---|---|---|
+| `0x6000:1` DI | USINT, bit0..3 | TxPDO `0x1A00` | PI3 / PI2 / PI9 / PI10 — H2 pin 17/18/21/22 |
+| `0x6000:2` ADC0 | UDINT, low 16 bits | TxPDO `0x1A00` | reserved, reads 0 |
+| `0x7000:1` Outputs | USINT, bit0 = LED, bit1..4 = DO | RxPDO `0x1600` | PB2 + PG0 / PG1 / PG9 / PG10 — H2 pin 6/7/69/70 |
+| `0x2001:1` FrameCounter | UDINT | SDO only | diagnostics |
 
+- PDO sizes are unchanged from the previous profile: **RxPDO 1 byte, TxPDO 5 bytes**
+  (the struct keeps `uint8 + uint32`). This lets a master that still holds the old
+  configuration keep the slave in OP.
+- DI pins are pull-up inputs: floating reads 1, grounding reads 0.
+- DO pins drive 0..3.3 V push-pull, 2 mA.
+- All eight pins were checked against the netlist: each net carries only the MCU
+  pin and the header pin, no series resistor, no other load, and none of them is
+  an ESC pin.
 - SM0/SM1: 128 B mailbox, CoE.
 - SM2: 1 byte output at `0x1100`.
 - SM3: 5 bytes input at `0x1180`.
-- Cycle: `ecat_slv()` every ~1 ms; `watchdog_cnt = 1000`.
+- Cycle: `ecat_slv()` every 50 us; `watchdog_cnt = 20000` (= 1 s).
 
 ## Single-slave loopback
 

@@ -30,6 +30,7 @@ VAR
     wWrIndex   : WORD;
     bWrSub     : BYTE;
     dwWriteVal : UDINT;
+    nWrLen     : UINT := 4;         (* bytes to send: 1 for BYTE, 4 for UDINT *)
     xWrValid   : BOOL;
     xWrErr     : BOOL;
     nWrErrId   : UDINT;
@@ -125,7 +126,7 @@ fbWr(
     nIndex     := wWrIndex,
     nSubIndex  := bWrSub,
     pSrcBuf    := ADR(dwWriteVal),
-    cbBufLen   := SIZEOF(dwWriteVal),
+    cbBufLen   := nWrLen,
     bExecute   := xWrExec,
     tTimeout   := T#500MS);
 

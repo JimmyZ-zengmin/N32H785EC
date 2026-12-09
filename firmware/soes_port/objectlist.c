@@ -17,8 +17,6 @@
 extern _Rbuffer Rb;
 extern _Wbuffer Wb;
 extern _Cbuffer Cb;
-extern uint32_t encoder_scale;
-extern uint32_t encoder_scale_mirror;
 
 static const char acName1000[] = "Device Type";
 static const char acName1008[] = "Manufacturer Device Name";
@@ -43,13 +41,12 @@ static const char acName1C12[] = "Sync Manager 2 PDO Assignment";
 static const char acName1C13[] = "Sync Manager 3 PDO Assignment";
 static const char acNameNOE[] = "Number of entries";
 static const char acName6000[] = "Digital Inputs";
-static const char acName6000_01[] = "Button";
-static const char acName6000_02[] = "Encoder";
+static const char acName6000_01[] = "DI";
+static const char acName6000_02[] = "ADC0";
 static const char acName7000[] = "Digital outputs";
-static const char acName7000_01[] = "LED";
-static const char acName7100[] = "Parameters";
-static const char acName7100_01[] = "Encoder scale";
-static const char acName7100_02[] = "Encoder scale mirror";
+static const char acName7000_01[] = "Outputs";
+static const char acName2001[] = "Diagnostics";
+static const char acName2001_01[] = "Frame counter";
 static const char acName8001[] = "Slave commands";
 static const char acName8001_01[] = "Reset counter";
 
@@ -108,17 +105,16 @@ const _objd SDO1C13[] =
 };
 const _objd SDO6000[] =
 { {0x00, DTYPE_UNSIGNED8, 8, ATYPE_RO, &acNameNOE[0], 0x02, NULL},
-  {0x01, DTYPE_UNSIGNED8, 8, ATYPE_RO, &acName6000_01[0], 0, &(Rb.button)},
-  {0x02, DTYPE_UNSIGNED32, 32, ATYPE_RO, &acName6000_02[0], 0, &(Rb.encoder)}
+  {0x01, DTYPE_UNSIGNED8, 8, ATYPE_RO, &acName6000_01[0], 0, &(Rb.di)},
+  {0x02, DTYPE_UNSIGNED32, 32, ATYPE_RO, &acName6000_02[0], 0, &(Rb.adc0)}
 };
 const _objd SDO7000[] =
 { {0x00, DTYPE_UNSIGNED8, 8, ATYPE_RO, &acNameNOE[0], 0x01, NULL},
-  {0x01, DTYPE_UNSIGNED8, 8, ATYPE_RW, &acName7000_01[0], 0, &(Wb.LED)}
+  {0x01, DTYPE_UNSIGNED8, 8, ATYPE_RW, &acName7000_01[0], 0, &(Wb.outputs)}
 };
-const _objd SDO7100[] =
-{ {0x00, DTYPE_UNSIGNED8, 8, ATYPE_RO, &acNameNOE[0], 0x02, NULL},
-  {0x01, DTYPE_UNSIGNED32, 32, ATYPE_RW, &acName7100_01[0], 0, &(encoder_scale)},
-  {0x02, DTYPE_UNSIGNED32, 32, ATYPE_RO, &acName7100_02[0], 0, &(encoder_scale_mirror)}
+const _objd SDO2001[] =
+{ {0x00, DTYPE_UNSIGNED8, 8, ATYPE_RO, &acNameNOE[0], 0x01, NULL},
+  {0x01, DTYPE_UNSIGNED32, 32, ATYPE_RO, &acName2001_01[0], 0, &(Cb.reset_counter)}
 };
 
 const _objd SDO8001[] =
@@ -139,9 +135,9 @@ const _objectlist SDOobjects[] =
   {0x1C11, OTYPE_ARRAY, 0, 0, &acName1C11[0], &SDO1C11[0]},
   {0x1C12, OTYPE_ARRAY, 1, 0, &acName1C12[0], &SDO1C12[0]},
   {0x1C13, OTYPE_ARRAY, 1, 0, &acName1C13[0], &SDO1C13[0]},
+  {0x2001, OTYPE_ARRAY, 0x01, 0, &acName2001[0], &SDO2001[0]},
   {0x6000, OTYPE_ARRAY, 0x02, 0, &acName6000[0], &SDO6000[0]},
   {0x7000, OTYPE_ARRAY, 0x01, 0, &acName7000[0], &SDO7000[0]},
-  {0x7100, OTYPE_ARRAY, 0x02, 0, &acName7100[0], &SDO7100[0]},
   {0x8001, OTYPE_ARRAY, 0x01, 0, &acName8001[0], &SDO8001[0]},
   {0xffff, 0xff, 0xff, 0xff, NULL, NULL}
 };

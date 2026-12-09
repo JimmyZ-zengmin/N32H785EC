@@ -29,8 +29,8 @@
             <Index>#x7000</Index>
             <SubIndex>#x1</SubIndex>
             <BitLen>8</BitLen>
-            <Name LcId="1033">LED</Name>
-            <DataType>BOOL</DataType>
+            <Name LcId="1033">Outputs</Name>
+            <DataType>USINT</DataType>
           </Entry>
         </RxPdo>
         <TxPdo Fixed="true" Mandatory="true" Sm="3">
@@ -40,14 +40,14 @@
             <Index>#x6000</Index>
             <SubIndex>#x1</SubIndex>
             <BitLen>8</BitLen>
-            <Name LcId="1033">Button</Name>
-            <DataType>BOOL</DataType>
+            <Name LcId="1033">DI</Name>
+            <DataType>USINT</DataType>
           </Entry>
           <Entry>
             <Index>#x6000</Index>
             <SubIndex>#x2</SubIndex>
             <BitLen>32</BitLen>
-            <Name LcId="1033">Encoder</Name>
+            <Name LcId="1033">ADC0</Name>
             <DataType>UDINT</DataType>
           </Entry>
         </TxPdo>

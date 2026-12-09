@@ -18,13 +18,14 @@
 
 typedef struct
 {
-   uint8_t button;
-   uint32_t encoder;
+   uint8_t  di;         /* bit0..3 = DI0..DI3  (PI3 / PI2 / PI9 / PI10)   */
+   uint32_t adc0;       /* low 16 bits = ADC0 raw, reserved, currently 0   */
 } _Rbuffer;
 
 typedef struct
 {
-   uint8_t LED;
+   uint8_t outputs;     /* bit0 = LED (PB2, active low)                    */
+                        /* bit1..4 = DO0..DO3 (PG0 / PG1 / PG9 / PG10)     */
 } _Wbuffer;
 
 typedef struct
