@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.16">
+  <POU Name="ECAT_SVC" Id="{5e7868d3-06e2-4de4-9dd0-2ff7a960a8ba}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM ECAT_SVC
+(* EtherCAT service agent - SDO upload only (step 1 of P0).
+
+   Why this exists: TwinCAT 3.1.4024 offers no CoE access over plain ADS
+   (index group 0xF302 is not served on any AMS port), so the mailbox
+   transaction has to be issued from a PLC task via FB_EcCoESdoRead.
+
+   The host writes xReqRead and reads xValid / dwReadVal / nErrId / nSeq.  *)
+
+VAR
+    (* ===== request (host writes) ===== *)
+    xReqRead   : BOOL;              (* set TRUE -> PLC clears it at once  *)
+    nRdSlave   : UINT := 1001;      (* EtherCAT fixed station address     *)
+    wRdIndex   : WORD;              (* CoE object index                   *)
+    bRdSub     : BYTE;              (* CoE sub index                      *)
+
+    (* ===== response (host reads) ===== *)
+    dwReadVal  : UDINT;             (* 4-byte upload buffer               *)
+    xValid     : BOOL;              (* last upload succeeded              *)
+    xErr       : BOOL;              (* last upload failed                 *)
+    nErrId     : UDINT;             (* ADS error of last upload           *)
+    nSeq       : UDINT;             (* +1 per finished upload             *)
+
+    (* ===== placeholders so the host script stays stable later ===== *)
+    xReqWrite  : BOOL;
+    nWrSlave   : UINT := 1001;
+    wWrIndex   : WORD;
+    bWrSub     : BYTE;
+    dwWriteVal : UDINT;
+    xWrValid   : BOOL;
+    xWrErr     : BOOL;
+    nWrErrId   : UDINT;
+    nWrSeq     : UDINT;
+
+    (* ===== register channel (ESC registers, diagnostic) ===== *)
+    xReqReg   : BOOL;               (* set TRUE -> PLC clears it at once  *)
+    nRegSlave : UINT := 1001;
+    wRegAddr  : UINT;               (* ESC register offset, e.g. 16#0130  *)
+    nRegLen   : UINT := 2;          (* bytes to read, max 32              *)
+
+    abRegBuf  : ARRAY[0..31] OF BYTE;
+    xRegValid : BOOL;               (* TRUE only if wkc > 0 and no ADS error *)
+    xRegErr   : BOOL;
+    nRegErrId : UDINT;
+    nRegWkc   : UINT;               (* EtherCAT working counter - 0 = nobody answered *)
+    nRegSeq   : UDINT;
+
+    (* ===== internal ===== *)
+    fbRd       : FB_EcCoESdoRead;
+    fbWr       : FB_EcCoESdoWrite;
+    sNetId     : T_AmsNetId := '10.73.57.37.2.1';   (* EtherCAT master device *)
+    nRdStep    : INT;
+    xRdExec    : BOOL;
+    xRdPrev    : BOOL;
+    nWrStep    : INT;
+    xWrExec    : BOOL;
+    xWrPrev    : BOOL;
+    fbReg      : FB_EcPhysicalReadCmd;
+    nRegStep   : INT;
+    xRegExec   : BOOL;
+    xRegPrev   : BOOL;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[fbRd(
+    sNetId     := sNetId,
+    nSlaveAddr := nRdSlave,
+    nIndex     := wRdIndex,
+    nSubIndex  := bRdSub,
+    pDstBuf    := ADR(dwReadVal),
+    cbBufLen   := SIZEOF(dwReadVal),
+    bExecute   := xRdExec,
+    tTimeout   := T#500MS);
+
+CASE nRdStep OF
+0:  (* idle - wait for a rising request *)
+    IF xReqRead AND NOT xRdPrev THEN
+        xReqRead  := FALSE;         (* self-clearing handshake      *)
+        xErr      := FALSE;         (* cleared here, never in idle  *)
+        xValid    := FALSE;
+        dwReadVal := 0;             (* stale value must not survive *)
+        xRdExec   := TRUE;
+        nRdStep   := 1;
+    END_IF
+
+1:  (* give the FB one cycle to pick up bExecute *)
+    nRdStep := 2;
+
+2:  (* wait until the mailbox transaction is over *)
+    IF NOT fbRd.bBusy THEN
+        xRdExec := FALSE;
+        xErr    := fbRd.bError;
+        xValid  := NOT fbRd.bError;
+        nErrId  := fbRd.nErrId;
+        nSeq    := nSeq + 1;
+        nRdStep := 0;
+    END_IF
+END_CASE
+
+xRdPrev := xReqRead;
+
+(* ================= SDO download ================= *)
+fbWr(
+    sNetId     := sNetId,
+    nSlaveAddr := nWrSlave,
+    nIndex     := wWrIndex,
+    nSubIndex  := bWrSub,
+    pSrcBuf    := ADR(dwWriteVal),
+    cbBufLen   := SIZEOF(dwWriteVal),
+    bExecute   := xWrExec,
+    tTimeout   := T#500MS);
+
+CASE nWrStep OF
+0:  (* idle *)
+    IF xReqWrite AND NOT xWrPrev THEN
+        xReqWrite := FALSE;
+        xWrErr    := FALSE;
+        xWrValid  := FALSE;
+        xWrExec   := TRUE;
+        nWrStep   := 1;
+    END_IF
+
+1:  nWrStep := 2;
+
+2:
+    IF NOT fbWr.bBusy THEN
+        xWrExec  := FALSE;
+        xWrErr   := fbWr.bError;
+        xWrValid := NOT fbWr.bError;
+        nWrErrId := fbWr.nErrId;
+        nWrSeq   := nWrSeq + 1;
+        nWrStep  := 0;
+    END_IF
+END_CASE
+
+xWrPrev := xReqWrite;
+
+(* ================= ESC register read (diagnostics) =================
+   FB_EcPhysicalReadCmd with fixed addressing: adp = station address,
+   ado = ESC register offset.  Used for 0x0130/0x0134 (AL state),
+   0x0804.. (SM status), 0x0300.. (error counters), 0x0310 (lost link).
+   ------------------------------------------------------------------ *)
+fbReg(
+    sNetId   := sNetId,
+    adp      := nRegSlave,
+    ado      := wRegAddr,
+    eType    := eAdressingType_Fixed,
+    LEN      := nRegLen,
+    pDstBuf  := ADR(abRegBuf),
+    bExecute := xRegExec,
+    tTimeout := T#500MS);
+
+CASE nRegStep OF
+0:  (* idle *)
+    IF xReqReg AND NOT xRegPrev THEN
+        xReqReg   := FALSE;
+        xRegErr   := FALSE;
+        xRegValid := FALSE;
+        xRegExec  := TRUE;
+        nRegStep  := 1;
+    END_IF
+
+1:  nRegStep := 2;
+
+2:
+    IF NOT fbReg.bBusy THEN
+        xRegExec  := FALSE;
+        xRegErr   := fbReg.bError;
+        nRegErrId := fbReg.nErrId;
+        nRegWkc   := fbReg.wkc;
+        (* bError alone is not enough: a frame addressed to a slave that is
+           not on the bus still completes, it just comes back with wkc = 0. *)
+        xRegValid := (NOT fbReg.bError) AND (fbReg.wkc > 0);
+        nRegSeq   := nRegSeq + 1;
+        nRegStep  := 0;
+    END_IF
+END_CASE
+
+xRegPrev := xReqReg;
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>
