@@ -48,6 +48,16 @@ C:\TwinCAT\3.1\Config\Io\EtherCAT\
 Then **restart TwinCAT XAE** (the ESI cache is read at startup — a running
 XAE will not see the new file).
 
+> **Upgrading from an older release?** Delete or replace the existing
+> `N32H785EC_EtherCAT_IO.xml` first — TwinCAT caches the description at
+> startup and will silently keep using the old one.
+> Check: file size should be **2552 bytes** (v0.2+).
+>
+> Verified: an unchanged old ESI (2480 bytes) coexisted with the new one
+> (2552 bytes) on the same machine and the master kept loading the old
+> description until it was overwritten. **Silent mismatch is the number
+> one cause of "it worked yesterday" reports.**
+
 **You should see**: after restart, `TwinCAT → EtherCAT Devices → Update
 Device Descriptions` lists `N32H785EC EtherCAT IO`.
 
