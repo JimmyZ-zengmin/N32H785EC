@@ -68,24 +68,52 @@ PC 侧只读写 PLC 变量。`plc/ECAT_SVC.TcPOU` 就是这个代理。
 | `p02_full_test.py` | SDO 写 + 读回校验 + 错误路径 | `python p02_full_test.py` |
 | `p03_monitor.py` | 健康监控（AL/SM/IFCV/LOST_LINK） | `python p03_monitor.py [秒数] [间隔ms]` |
 | `al_fast_watch.py` | 高速只盯 AL_STATUS | `python al_fast_watch.py [秒数]` |
+| `p11_identity_check.py` | ESI / SII / 0x1018 三方身份比对 | `python p11_identity_check.py [--esi PATH]` |
 
 前两个脚本顶部有 `AMS_NETID` / `AMS_PORT` 常量，换机器要改。
 
 ---
 
+## 身份一致性检查（P1-1）
+
+一个从站的身份存在**三个**地方，ETG 要求三者一致：
+
+| 来源 | 怎么读 | TwinCAT 扫描时认哪个 |
+|---|---|---|
+| ESI 文件 | 解析 XML | 用来匹配从站 |
+| SII（EEPROM） | `FB_EcGetSlaveIdentity` | **只认这个** |
+| 对象字典 `0x1018` | `FB_EcCoESdoRead` | 不查 |
+
+```bash
+python p11_identity_check.py              # 用仓库里的 esi/*.xml
+python p11_identity_check.py --esi PATH   # 指定别的 ESI
+```
+
+四列对照，任一不一致退出码为 1。
+
+**关键：`FB_EcGetSlaveIdentity` 读的是 SII，不是 `0x1018`。**
+这是实测出来的——同一时刻它返回 `0 / 0x4E333248`，而 SDO 读 `0x1018` 返回
+`0x1337 / 0x12783456`。所以它是缺的第三个独立数据源。
+
+**这块板子的实际结果：**
+
+```
+field          ESI          SII          0x1018       verdict
+Vendor ID      0x00000000   0x00000000   0x00001337   MISMATCH
+Product code   0x4E333248   0x4E333248   0x12783456   MISMATCH
+Revision       0x00000001   0x00000001   0x00000001   ok
+Serial number  0x00000000   0x00000000   0x00000000   ok
+```
+
+`0x1337` 是 SSC/SOES 的 demo 默认值，固件 `objectlist.c` 的 `SDO1018[]` 一直没改。
+`tools/make_identity.py` 只 patch ESI + SII，**不碰固件**，所以每次改身份都会再漏一次。
+修法是把 `SDO1018[]` 里四个常量同步成 SII 的值。
+
+---
+
 ## 实测行为（供对照）
 
-**识别（0x1018）**
-
-```
-Vendor ID   : 0x00001337
-Product code: 0x12783456
-Revision    : 0x00000001
-Serial      : 0x00000000
-```
-
-⚠️ 这与 ESI/SII 声明的 `Vendor 0 / Product 0x4E333248` **不一致**。
-根因在从站固件 `objectlist.c` 的 `SDO1018[]` 硬编码了 SSC 默认 demo 值。
+**识别（0x1018）**：见上面 P1-1 一节，与 ESI/SII 不一致。
 
 **SDO 写读闭环**：写 `0x7100:1 = 0xA5A5`，读回 `42405`，MATCH，耗时 72–80 ms。
 
@@ -121,4 +149,7 @@ SM2=0x11，两个邮箱状态都不一样。**N32H785 片内 ESC 的位定义需
 - `AL_CODE` 的 40 条映射表（含 `0x001B` SM watchdog、`0x001D` SM 配置错误）
   **从未被真实故障触发过**。拔网线测不出来——链路断了连寄存器都读不到，
   这类错误码只出现在“链路正常但从站自己掉站”的场景。
+- **SII 只比对了身份的四个字段**（Vendor/Product/Revision/Serial），
+  没有读整个 2 KiB 镜像。SII 里还有 SM 配置、PDO 描述、类别数据等，
+  这些目前没有校验手段——Tc2_EtherCAT 没有提供 SII 全量读的 FB。
 - 多从站（当前只有单从站台架）

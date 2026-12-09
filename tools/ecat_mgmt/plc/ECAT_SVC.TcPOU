@@ -48,6 +48,18 @@ VAR
     nRegWkc   : UINT;               (* EtherCAT working counter - 0 = nobody answered *)
     nRegSeq   : UDINT;
 
+    (* ===== identity channel (TwinCAT's own slave identity read) ===== *)
+    xReqId      : BOOL;
+    nIdSlave    : UINT := 1001;
+    dwIdVendor  : UDINT;
+    dwIdProduct : UDINT;
+    dwIdRev     : UDINT;
+    dwIdSerial  : UDINT;
+    xIdValid    : BOOL;
+    xIdErr      : BOOL;
+    nIdErrId    : UDINT;
+    nIdSeq      : UDINT;
+
     (* ===== internal ===== *)
     fbRd       : FB_EcCoESdoRead;
     fbWr       : FB_EcCoESdoWrite;
@@ -62,6 +74,11 @@ VAR
     nRegStep   : INT;
     xRegExec   : BOOL;
     xRegPrev   : BOOL;
+    fbId       : FB_EcGetSlaveIdentity;
+    stId       : ST_EcSlaveIdentity;
+    nIdStep    : INT;
+    xIdExec    : BOOL;
+    xIdPrev    : BOOL;
 END_VAR]]></Declaration>
     <Implementation>
       <ST><![CDATA[fbRd(
@@ -179,6 +196,48 @@ CASE nRegStep OF
 END_CASE
 
 xRegPrev := xReqReg;
+
+(* ================= slave identity (TwinCAT diagnostic) =================
+   Question this answers: does FB_EcGetSlaveIdentity read the SII/EEPROM
+   copy, or does it do a CoE upload of 0x1018?  Compare its output with
+   ecat_identify.py: if the numbers differ, this is the SII copy and we
+   have a third independent source for the identity check.
+   ---------------------------------------------------------------------- *)
+fbId(
+    sNetId     := sNetId,
+    nSlaveAddr := nIdSlave,
+    bExecute   := xIdExec,
+    tTimeout   := T#500MS);
+
+CASE nIdStep OF
+0:  (* idle *)
+    IF xReqId AND NOT xIdPrev THEN
+        xReqId   := FALSE;
+        xIdErr   := FALSE;
+        xIdValid := FALSE;
+        xIdExec  := TRUE;
+        nIdStep  := 1;
+    END_IF
+
+1:  nIdStep := 2;
+
+2:
+    IF NOT fbId.bBusy THEN
+        xIdExec  := FALSE;
+        xIdErr   := fbId.bError;
+        xIdValid := NOT fbId.bError;
+        nIdErrId := fbId.nErrId;
+        stId     := fbId.identity;
+        dwIdVendor  := stId.vendorId;
+        dwIdProduct := stId.productCode;
+        dwIdRev     := stId.revisionNo;
+        dwIdSerial  := stId.serialNo;
+        nIdSeq   := nIdSeq + 1;
+        nIdStep  := 0;
+    END_IF
+END_CASE
+
+xIdPrev := xReqId;
 ]]></ST>
     </Implementation>
   </POU>
