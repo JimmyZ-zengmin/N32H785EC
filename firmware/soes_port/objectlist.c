@@ -72,15 +72,23 @@ const _objd SDO1018[] =
   {0x03, DTYPE_UNSIGNED32, 32, ATYPE_RO, &acName1018_03[0], 0x00000001, NULL},
   {0x04, DTYPE_UNSIGNED32, 32, ATYPE_RO, &acName1018_04[0], 0x00000000, NULL}
 };
+/* PDO mapping and PDO assignment are writable in PREOP only (ATYPE_RWpre).
+ * That is what ETG expects: a master rewrites 0x1C12/0x1C13 and 0x1600/0x1A00
+ * while the slave sits in PREOP, then the stack re-reads them on the
+ * PREOP->SAFEOP transition via sizeOfPDO().
+ *
+ * Note the stack enforces "subindex 0 must be 0 before writing entries"
+ * (ABORT_SUBINDEX0_NOT_ZERO), so the standard sequence is:
+ *   write 0x1A00:0 = 0, write entries, write 0x1A00:0 = count
+ */
 const _objd SDO1600[] =
-{ {0x00, DTYPE_UNSIGNED8, 8, ATYPE_RO, &acNameNOE[0], 0x01, NULL},
-  {0x01, DTYPE_UNSIGNED32, 32, ATYPE_RO, &acNameMO[0], 0x70000108, NULL}
+{ {0x00, DTYPE_UNSIGNED8, 8, ATYPE_RWpre, &acNameNOE[0], 0x01, NULL},
+  {0x01, DTYPE_UNSIGNED32, 32, ATYPE_RWpre, &acNameMO[0], 0x70000108, NULL}
 };
 const _objd SDO1A00[] =
-{ {0x00, DTYPE_UNSIGNED8, 8, ATYPE_RO, &acNameNOE[0], 0x02, NULL},
-  {0x01, DTYPE_UNSIGNED32, 32, ATYPE_RO, &acNameMO[0], 0x60000108, NULL},
-  {0x02, DTYPE_UNSIGNED32, 32, ATYPE_RO, &acNameMO[0], 0x60000220, NULL}
-
+{ {0x00, DTYPE_UNSIGNED8, 8, ATYPE_RWpre, &acNameNOE[0], 0x02, NULL},
+  {0x01, DTYPE_UNSIGNED32, 32, ATYPE_RWpre, &acNameMO[0], 0x60000108, NULL},
+  {0x02, DTYPE_UNSIGNED32, 32, ATYPE_RWpre, &acNameMO[0], 0x60000220, NULL}
 };
 const _objd SDO1C00[] =
 { {0x00, DTYPE_UNSIGNED8, 8, ATYPE_RO, &acNameNOE[0], 0x04, NULL},
@@ -96,12 +104,12 @@ const _objd SDO1C11[] =
 { {0x00, DTYPE_UNSIGNED8, 8, ATYPE_RO, &acName1C11[0], 0x00, NULL}
 };
 const _objd SDO1C12[] =
-{ {0x00, DTYPE_UNSIGNED8, 8, ATYPE_RO, &acNameNOE[0], 0x01, NULL},
-  {0x01, DTYPE_UNSIGNED16, 16, ATYPE_RO, &acNameMO[0], 0x1600, NULL}
+{ {0x00, DTYPE_UNSIGNED8, 8, ATYPE_RWpre, &acNameNOE[0], 0x01, NULL},
+  {0x01, DTYPE_UNSIGNED16, 16, ATYPE_RWpre, &acNameMO[0], 0x1600, NULL}
 };
 const _objd SDO1C13[] =
-{ {0x00, DTYPE_UNSIGNED8, 8, ATYPE_RO, &acNameNOE[0], 0x01, NULL},
-  {0x01, DTYPE_UNSIGNED16, 16, ATYPE_RO, &acNameMO[0], 0x1A00, NULL}
+{ {0x00, DTYPE_UNSIGNED8, 8, ATYPE_RWpre, &acNameNOE[0], 0x01, NULL},
+  {0x01, DTYPE_UNSIGNED16, 16, ATYPE_RWpre, &acNameMO[0], 0x1A00, NULL}
 };
 const _objd SDO6000[] =
 { {0x00, DTYPE_UNSIGNED8, 8, ATYPE_RO, &acNameNOE[0], 0x02, NULL},

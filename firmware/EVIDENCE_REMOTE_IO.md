@@ -71,6 +71,68 @@ GPIOG +0x00       = 0xEBD7C005    mode: low 4 bits = 0b0101, PG0/PG1 output
 
 DO0 at H2 pin 6 reads 3.3 V with `Out = 0x12`. Confirmed with a meter.
 
+## Dynamic PDO mapping (standard behaviour)
+
+Originally `0x1600` / `0x1A00` / `0x1C12` / `0x1C13` were `ATYPE_RO`, and
+`MAX_MAPPINGS_SM2` was 1. That made the process image a fixed 5-in / 1-out —
+fine for one board, useless for a configurable remote IO.
+
+Changed to:
+
+```c
+/* objectlist.c */
+0x1600, 0x1A00, 0x1C12, 0x1C13  ->  ATYPE_RWpre
+
+/* ecat_options.h */
+MAX_MAPPINGS_SM2 1 -> 8
+MAX_MAPPINGS_SM3 2 -> 8
+```
+
+`ATYPE_RWpre` means writable in PREOP only, which is what ETG expects.
+
+### Why this works at all
+
+SOES already implements the mechanism — it was just disabled:
+
+- `esc.c`, `PREOP_TO_SAFEOP` branch calls
+  `sizeOfPDO(RX_PDO_OBJIDX, &sm2mappings, SMmap2, MAX_MAPPINGS_SM2, ...)`
+  and the same for SM3. So the stack **re-reads the mapping objects on every
+  state transition** and rebuilds the SMmap.
+- `esc_coe.c` `sizeOfPDO()` documents it: "A list of mapped objects is created
+  for fast lookup of dynamically mapped process data. The max size of the list
+  can be set to 0 if dynamic process data is not supported."
+- `ecat_slv.c` `ESC_download_pre_objecthandler()` enforces the standard
+  sequence: subindex 0 must be 0 before writing entries, otherwise
+  `ABORT_SUBINDEX0_NOT_ZERO`.
+
+So the required master sequence is the normal one:
+
+```
+write 0x1C12:0 = 0, write 0x1C12:1 = 0x1600, write 0x1C12:0 = 1
+write 0x1600:0 = 0, write 0x1600:n = <mapping>, write 0x1600:0 = n
+-> master requests PREOP, then SAFEOP; stack recomputes SM sizes
+```
+
+### Verified so far
+
+Slave in OP:
+
+```
+0x6000:1 = 0x0F      object dictionary readable
+0x1A00:0 = 2         two mapping entries
+
+write 0x1A00:0 = 0   refused, errId 0x712
+write 0x1A00:1       refused, errId 0x712
+```
+
+Refused while in OP is the correct behaviour for `ATYPE_RWpre`.
+
+### Still to verify
+
+Writing the mapping **while the slave is in PREOP** and seeing the process
+image actually change size on the next SAFEOP. Requires putting the slave in
+PREOP (TwinCAT Config Mode), which stops the running OP cycle.
+
 ## Gotchas
 
 **1. `cbBufLen` must match the object size.**

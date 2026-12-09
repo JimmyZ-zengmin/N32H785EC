@@ -38,7 +38,11 @@
 #define MAX_RXPDO_SIZE   42
 #define MAX_TXPDO_SIZE   42
 
-#define MAX_MAPPINGS_SM2 1
-#define MAX_MAPPINGS_SM3 2
+/* Dynamic PDO mapping: the stack re-reads 0x1600/0x1A00 on every
+ * PREOP->SAFEOP transition, so a master may remap the process data.
+ * Each entry costs one _SMmap in RAM; 8 is plenty for this board and
+ * still leaves the 42-byte process image as the real limit. */
+#define MAX_MAPPINGS_SM2 8
+#define MAX_MAPPINGS_SM3 8
 
 #endif /* __ECAT_OPTIONS_H__ */
