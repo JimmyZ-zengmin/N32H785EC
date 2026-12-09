@@ -50,7 +50,7 @@ See `hardware/README.md`.
 - SM2: 1 byte output; SM3: 5 bytes input.
 - AL state machine: INIT / PREOP / SAFEOP / OP, error acknowledge.
 - Watchdog: master stops -> SAFEOP + ERROR (0x1B), safe output.
-- 1 ms application cycle; measured 1 kHz cyclic data with WKC = 0 errors.
+- **50 µs application loop** (20 kHz `ecat_slv`); supports master cycles down to 250 µs. Verified: 1000 / 1996 / 3976 frames/s at 1 ms / 500 µs / 250 µs.
 
 ## Measured performance
 
@@ -62,6 +62,8 @@ See `hardware/README.md`.
 | 2 h soak | **FAIL**: 70 WKC / 7.2 M, host-side; `0x030C` invalid | not a board qualification |
 | DC sync accuracy | not tested / not enabled | not claimed |
 | J2 data | link 100 Mbps, chain data pending | partial |
+| **TwinCAT 3 cycle** | **250 µs / 500 µs / 1 ms verified** — 3976 / 1996 / 1000 frames/s | measured, Realtek NIC |
+| **TwinCAT task jitter** | 117 / 197 / 320 µs span at 250 / 500 / 1000 µs (32–47 %) | measured, **this PC only** — see evidence |
 
 2 h soak detail and host-bench attribution:
 [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md). It is a FAIL, not a hidden pass.
@@ -110,8 +112,10 @@ cycles 5000, WKC errors 0
 
 ### 3. Connect your master
 
-- **TwinCAT 3**: copy `esi/N32H785EC_EtherCAT_IO.xml` to
-  `C:\TwinCAT\3.1\Config\Io\EtherCAT`, restart XAE, scan.
+- **TwinCAT 3**: follow [`docs/TWINCAT_QUICKSTART.md`](docs/TWINCAT_QUICKSTART.md) —
+  five steps, each with a "you should see" check.
+  Short version: copy `esi/N32H785EC_EtherCAT_IO.xml` to
+  `C:\TwinCAT\3.1\Config\Io\EtherCAT`, **restart XAE**, scan.
 - **CODESYS**: install EtherCAT Master SL, import the ESI, scan.
 - **SOEM**: already covered by `selftest.bat`.
 
@@ -142,7 +146,8 @@ tools/
   selftest/         prebuilt Windows link tester + source
   flash/            portable pyocd ELF flashing
   soem_patch/       SOEM patches (single-slave loopback, WKC filter)
-docs/               quick start, toolchain, compatibility, troubleshooting
+docs/               quick start, TwinCAT guide + evidence, toolchain,
+                    compatibility, troubleshooting
 hardware/           schematic / PCB / BOM (to be added)
 third_party/        vendored SOES (GPLv2) + SOEM (GPLv3, for selftest);
                     Nations SDK not included
@@ -227,7 +232,7 @@ See [`esi/README.md`](esi/README.md).
 | Master | Status | Notes |
 |---|---|---|
 | SOEM (Windows) | **verified** | Realtek NIC, Npcap, 1 kHz, WKC 0 |
-| TwinCAT 3 | expected, not verified here | needs Intel NIC (I210/I219/I350/82574L) |
+| **TwinCAT 3.1** | **verified** | Realtek NIC works; 1 ms / 500 µs / 250 µs measured. Step-by-step: [`docs/TWINCAT_QUICKSTART.md`](docs/TWINCAT_QUICKSTART.md) |
 | CODESYS Control Win | expected, not verified here | EtherCAT Master SL; Intel NIC recommended |
 | IgH (Linux) | expected, not verified here | PREEMPT_RT |
 
@@ -301,7 +306,7 @@ No warranty; this is a development board, not a certified industrial product.
 
 - [x] SOES slave, ESI/SII, selftest, 1 kHz cyclic data
 - [x] Watchdog + safe output + recovery
-- [ ] TwinCAT / CODESYS measured with an Intel NIC
+- [x] TwinCAT 3.1 verified (Realtek NIC, 250 µs floor) — see `docs/EVIDENCE_TWINCAT.md`
 - [ ] DC SYNC0 support
 - [ ] Multi-slave daisy chain (remove single-slave loopback patch)
 - [x] Hardware design files (EasyEDA source, Gerber, schematic, BOM)
