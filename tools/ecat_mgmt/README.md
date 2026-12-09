@@ -95,19 +95,21 @@ python p11_identity_check.py --esi PATH   # 指定别的 ESI
 这是实测出来的——同一时刻它返回 `0 / 0x4E333248`，而 SDO 读 `0x1018` 返回
 `0x1337 / 0x12783456`。所以它是缺的第三个独立数据源。
 
-**这块板子的实际结果：**
+**这块板子的历史（已修复）：**
+
+修复前 `0x1018` 还是 SSC/SOES 的 demo 默认值，和 ESI/SII 对不上：
 
 ```
 field          ESI          SII          0x1018       verdict
 Vendor ID      0x00000000   0x00000000   0x00001337   MISMATCH
 Product code   0x4E333248   0x4E333248   0x12783456   MISMATCH
-Revision       0x00000001   0x00000001   0x00000001   ok
-Serial number  0x00000000   0x00000000   0x00000000   ok
 ```
 
-`0x1337` 是 SSC/SOES 的 demo 默认值，固件 `objectlist.c` 的 `SDO1018[]` 一直没改。
-`tools/make_identity.py` 只 patch ESI + SII，**不碰固件**，所以每次改身份都会再漏一次。
-修法是把 `SDO1018[]` 里四个常量同步成 SII 的值。
+2026-12-09 把固件 `objectlist.c` 的 `SDO1018[]` 同步成 SII 的值后，四列全部 `ok`、
+退出码 0。
+
+**这个漏洞存在这么久的原因**：`tools/make_identity.py` 只 patch ESI + SII，
+**不碰固件**。所以每次改身份都会再漏一次，改完必须跑本脚本确认。
 
 ---
 

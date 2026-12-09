@@ -14,7 +14,26 @@ Revision     : 0x00000001
 Name         : N32H785EC EtherCAT
 ```
 
-**ESI and SII must match.** If you change one, change the other.
+**Three places carry the identity, and they must all agree:**
+
+| Where | Changed by |
+|---|---|
+| ESI (`*.xml`) | `tools/make_identity.py` |
+| SII (`*_SII.bin`, then flash to EEPROM) | `tools/make_identity.py` |
+| Object dictionary `0x1018` | **firmware `firmware/soes_port/objectlist.c`, array `SDO1018[]`** |
+
+`make_identity.py` only touches the first two. Until 2026-12-09 the object
+dictionary still carried the SSC demo defaults (`0x1337` / `0x12783456`), which
+went unnoticed because TwinCAT matches slaves on the SII and never reads
+`0x1018`.
+
+After any identity change, run:
+
+```bash
+python tools/ecat_mgmt/p11_identity_check.py
+```
+
+It reads all three sources and exits non-zero if any field disagrees.
 
 ## Why Vendor ID 0
 
